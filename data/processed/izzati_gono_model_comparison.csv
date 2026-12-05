@@ -1,0 +1,4 @@
+Model,r.squared,adj.r.squared,sigma,AIC
+cases ~ population,0.4313,0.4265,153.4861,1552.5948
+incidence ~ year,0.0072,-0.0012,8.2813,851.889
+cases ~ population + year,0.4314,0.4217,154.1337,1554.584
