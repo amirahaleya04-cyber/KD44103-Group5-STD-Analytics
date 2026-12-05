@@ -55,3 +55,9 @@ src/*.so
 src/*.dll
 
 data/std.db
+
+data/bench/
+
+derby.log
+logs/
+spark-warehouse/
