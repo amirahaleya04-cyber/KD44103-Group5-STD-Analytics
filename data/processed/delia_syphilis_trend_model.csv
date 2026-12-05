@@ -1,0 +1,2 @@
+"model","annual_change_pct","ci95_low","ci95_high","p_value","dispersion","n_years"
+"cases ~ year + offset(log(population)), quasi-Poisson",10.41,8.04,12.83,0.000109,19.67,8

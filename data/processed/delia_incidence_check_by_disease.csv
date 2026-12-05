@@ -1,0 +1,6 @@
+"disease","n_rows","n_match","pct_match","median_abs_diff","max_abs_diff","pct_prev_year_fits_better"
+"aids",128,95,74.2,0.0114,1.0141,22.7
+"chancroid",128,128,100,0,0.0098,5.5
+"gonorrhea",128,81,63.3,0.0276,2.5261,21.1
+"hiv",128,75,58.6,0.0391,3.4946,20.3
+"syphilis",128,78,60.9,0.0409,3.939,21.1
