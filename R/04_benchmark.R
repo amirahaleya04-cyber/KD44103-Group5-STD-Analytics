@@ -1,3 +1,4 @@
+# AI-assisted (Claude), Dec 2026
 library(dplyr); library(sparklyr)
 pop <- read.csv("data/raw/population_state.csv")
 dir.create("data/bench", showWarnings = FALSE)

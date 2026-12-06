@@ -1,3 +1,4 @@
+# AI-assisted (Claude), Dec 2026
 library(DBI); library(RSQLite); library(dplyr)
 std <- read.csv("data/raw/std_state.csv")
 pop <- read.csv("data/raw/population_state.csv")

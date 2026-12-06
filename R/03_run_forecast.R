@@ -1,3 +1,4 @@
+# AI-assisted (Claude), Dec 2026
 library(DBI); library(dplyr); library(forecast); library(sparklyr)
 run_forecast <- function(dis, sc, test_years = 2023:2024) {
   con <- dbConnect(RSQLite::SQLite(), "data/std.db")

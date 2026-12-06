@@ -1,3 +1,4 @@
+# AI-assisted (Claude), Dec 2026
 library(DBI); library(RSQLite); library(dplyr)
 con <- dbConnect(SQLite(), "data/std.db")
 std <- dbReadTable(con, "raw_std")
