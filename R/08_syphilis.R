@@ -151,7 +151,7 @@ yoy <- syph_nat %>% mutate(yoy = 100 * (cases / lag(cases) - 1)) %>% filter(!is.
 p_yoy <- ggplot(yoy, aes(factor(year), yoy, fill = yoy > 0)) +
   geom_col(width = 0.6) + geom_hline(yintercept = 0) +
   geom_text(aes(label = sprintf("%+.0f%%", yoy), vjust = ifelse(yoy > 0, -0.4, 1.3)), size = 3.3) +
-  scale_fill_manual(values = c(`TRUE` = "#BB240A", `FALSE` = "#257de0"), guide = "none") +
+  scale_fill_manual(values = c(`TRUE` = "#5C1F2E", `FALSE` = "#7A93AC"), guide = "none") +
   scale_y_continuous(expand = expansion(mult = 0.15)) +
   labs(title = "Year-on-year change in national syphilis cases",
        x = NULL, y = "% change from previous year", caption = SOURCE) +
