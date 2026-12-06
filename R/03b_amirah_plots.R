@@ -35,8 +35,9 @@ p3 <- ggplot(pred, aes(actual, predicted, colour = model, shape = state)) +
   scale_colour_manual(values = model_colours, name = "Model") +
   labs(title = "Naive forecasts sit closest to the actual HIV rates",
        subtitle = "Five highest-burden states, 2023-2024 holdout; dashed line = perfect forecast",
-       x = "Actual incidence per 100,000", y = "Predicted", shape = "State") + theme_std()
-save_both(p3, "amirah_hiv_forecast", 9, 5)
+       x = "Actual incidence per 100,000", y = "Predicted", shape = "State") + theme_std() +
+  theme(legend.box = "vertical", legend.box.just = "left")
+save_both(p3, "amirah_hiv_forecast", 9, 5.8)
 b <- tidyr::pivot_longer(read.csv("data/processed/benchmark_results.csv"),
   c(r_seconds, spark_seconds), names_to = "engine", values_to = "seconds")
 p4 <- ggplot(b, aes(rows / 1e6, seconds, colour = engine)) + geom_line(linewidth = 1) + geom_point(size = 2) +

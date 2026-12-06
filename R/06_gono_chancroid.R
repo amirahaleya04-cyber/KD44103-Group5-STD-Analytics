@@ -21,6 +21,7 @@ if (!file.exists("data/std.db")) {
   stop("data/std.db not found. Run R/01_build_db.R and R/02_clean_std.R first.")
 }
 dir.create("dashboard/plots", showWarnings = FALSE, recursive = TRUE)
+dir.create("data/processed", showWarnings = FALSE, recursive = TRUE)
 
 
 #Load data from SQL
@@ -119,11 +120,12 @@ chan_nat |> select(year, cases, incidence)
 
 
 # Visualisation
+# Simple plots only: one colour per disease (from theme_std.R)
 
 gono_col <- disease_colours[["gonorrhea"]]
 chan_col <- disease_colours[["chancroid"]]
 
-# first plot: National gonorrhoea incidence over time using line + points
+# Plot 1: National gonorrhoea incidence over time (line + points)
 
 p_gono_trend <- ggplot(gono_nat, aes(x = year, y = incidence)) +
   geom_line(colour = gono_col, linewidth = 1) +
@@ -138,68 +140,95 @@ p_gono_trend <- ggplot(gono_nat, aes(x = year, y = incidence)) +
   theme_std()
 p_gono_trend
 
-# Plot 2: Gonorrhoea incidence by state in 2024 using bar chart
-# Small states (population under 500,000) -> grey because the cases are too small
+# Plot 2: Average gonorrhoea incidence by state, 2017-2024 (bar chart)
+# AI-assisted (Claude), 6 Dec 2026
+# One bar per state = mean of its 8 yearly incidence values, highest on top.
+# Small states (population under 500,000) are grey: a few cases move their rate a lot.
 
-p_gono_state <- ggplot(gono_2024,
-                       aes(x = reorder(state, incidence), y = incidence,
-                           fill = small_state)) +
-  geom_col(alpha = 0.9) +
+gono_avg <- gono |>
+  group_by(state) |>
+  summarise(avg_incidence = mean(incidence),
+            small_state   = first(small_state),
+            .groups = "drop")
+
+p_gono_state_avg <- ggplot(gono_avg,
+                           aes(x = reorder(state, avg_incidence),
+                               y = avg_incidence, fill = small_state)) +
+  geom_col() +
+  geom_text(aes(label = sprintf("%.1f", avg_incidence)), hjust = -0.2, size = 3.3) +
   coord_flip() +
   scale_fill_manual(
     values = c("FALSE" = gono_col, "TRUE" = "grey60"),
     labels = c("FALSE" = "Normal state", "TRUE" = "Small population (<500,000)"),
     name   = NULL
   ) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.12))) +
   labs(
-    title = "Gonorrhoea Incidence by State, 2024",
-    x = NULL, y = "Incidence per 100,000"
+    title    = "Average Gonorrhoea Incidence by State, 2017 to 2024",
+    subtitle = "Mean of the yearly incidence per 100,000",
+    x = NULL, y = "Average incidence per 100,000"
   ) +
   theme_std()
-p_gono_state
+p_gono_state_avg
 
-# Plot 3: Boxplot of state incidence for each year with jitter
+# Plot 3: State x year heatmap (same style as the AIDS and syphilis heatmaps)
+# AI-assisted (Claude), 6 Dec 2026
+# Darker green = higher incidence. States are ordered by their average.
 
-p_gono_box <- ggplot(gono, aes(x = factor(year), y = incidence)) +
-  geom_boxplot(fill = gono_col, alpha = 0.6, outlier.colour = "red",
-               outlier.size = 1.5) +
-  geom_jitter(width = 0.15, alpha = 0.3, size = 1) +
+p_gono_heat <- gono |>
+  mutate(state = factor(state, levels = gono_avg$state[order(gono_avg$avg_incidence)]),
+         dark  = incidence > 0.6 * max(incidence)) |>
+  ggplot(aes(x = factor(year), y = state, fill = incidence)) +
+  geom_tile(colour = "white", linewidth = 0.6) +
+  geom_text(aes(label = sprintf("%.1f", incidence), colour = dark),
+            size = 2.8, show.legend = FALSE) +
+  scale_colour_manual(values = c("FALSE" = "#191919", "TRUE" = "white")) +
+  scale_fill_gradient(low = "#EAF0DA", high = "#3F5220", name = "Per 100,000") +
   labs(
-    title    = "Spread of State Gonorrhoea Incidence by Year",
-    subtitle = "Each dot is one state. Red dots are outliers.",
-    x = "Year", y = "Incidence per 100,000"
+    title    = "Gonorrhoea Incidence per 100,000 by State and Year",
+    subtitle = "States ordered by average incidence; numbers are the incidence",
+    x = NULL, y = NULL
   ) +
-  theme_std()
-p_gono_box
+  theme_std() +
+  theme(panel.grid = element_blank(), legend.position = "right")
+p_gono_heat
 
-# Plot 4: Population vs cases with regression line
-
-p_gono_scatter <- ggplot(gono, aes(x = population, y = cases)) +
-  geom_point(alpha = 0.5, colour = gono_col, size = 2) +
-  geom_smooth(method = "lm", colour = "#F57F17", se = TRUE, linewidth = 1) +
-  scale_x_continuous(labels = scales::comma) +
-  labs(
-    title    = "State Population vs Gonorrhoea Cases",
-    subtitle = "Each dot is one state in one year. Shaded band = 95% CI",
-    x = "Population", y = "Cases"
-  ) +
-  theme_std()
-p_gono_scatter
-
-# Plot 5: Chancroid national cases per year (bar chart with labels)
+# Plot 4: Chancroid national cases per year (bar chart with labels)
 
 p_chan_bar <- ggplot(chan_nat, aes(x = factor(year), y = cases)) +
-  geom_col(fill = chan_col, alpha = 0.9, width = 0.6) +
+  geom_col(fill = chan_col, width = 0.6) +
   geom_text(aes(label = cases), vjust = -0.5) +
   scale_y_continuous(expand = expansion(mult = c(0, 0.15))) +
   labs(
     title    = "Chancroid Cases in Malaysia, 2017 to 2024",
-    subtitle = "Very few cases each year, so only the national total is shown",
+    subtitle = "Very few cases each year, so only counts are shown",
     x = "Year", y = "Cases"
   ) +
   theme_std()
 p_chan_bar
 
+# Plot 5: Chancroid total cases by state (bar chart with labels)
+# AI-assisted (Claude), 6 Dec 2026
+
+chan_state <- chan |>
+  group_by(state) |>
+  summarise(total_cases = sum(cases), .groups = "drop") |>
+  arrange(desc(total_cases))
+
+p_chan_state <- ggplot(chan_state,
+                       aes(x = reorder(state, total_cases), y = total_cases)) +
+  geom_col(fill = chan_col) +
+  geom_text(aes(label = total_cases), hjust = -0.3) +
+  coord_flip() +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.15))) +
+  labs(
+    title    = "Chancroid Cases by State, 2017 to 2024",
+    subtitle = paste0(sum(chan_state$total_cases == 0), " of ", nrow(chan_state),
+                      " states reported no case in eight years"),
+    x = NULL, y = "Total cases"
+  ) +
+  theme_std()
+p_chan_state
 
 
 # Correlation and regression
@@ -240,20 +269,6 @@ comparison <- bind_rows(
   mutate(across(where(is.numeric), ~ round(., 4)))
 print(comparison)
 
-# Residual plot for model_pop
-
-p_gono_resid <- ggplot(data.frame(fitted = fitted(model_pop),
-                                  residuals = residuals(model_pop)),
-                       aes(x = fitted, y = residuals)) +
-  geom_point(alpha = 0.5, colour = gono_col) +
-  geom_hline(yintercept = 0, colour = "red", linetype = "dashed") +
-  labs(title = "Residual Plot: cases ~ population",
-       x = "Fitted values", y = "Residuals") +
-  theme_std()
-p_gono_resid
-
-
-
 # Save plots and tables
 # AI-assisted (Claude), 5 Dec 2026
 # save one plot as .rds for the dashboard and .png for the report.
@@ -264,12 +279,11 @@ save_plot <- function(p, name, width = 8, height = 5) {
          plot = p, width = width, height = height, dpi = 300)
 }
 
-save_plot(p_gono_trend,   "gono_trend")
-save_plot(p_gono_state,   "gono_state_2024", height = 6)
-save_plot(p_gono_box,     "gono_boxplot")
-save_plot(p_gono_scatter, "gono_scatter")
-save_plot(p_chan_bar,     "chancroid_bar")
-save_plot(p_gono_resid,   "gono_residuals")
+save_plot(p_gono_trend,     "gono_trend")
+save_plot(p_gono_state_avg, "gono_state_avg", height = 6)
+save_plot(p_gono_heat,      "gono_heatmap",   height = 6.5)
+save_plot(p_chan_bar,       "chancroid_bar")
+save_plot(p_chan_state,     "chancroid_state", height = 6)
 
 write_csv(gono_2024,     "data/processed/izzati_gono_2024.csv")
 write_csv(gono_by_state, "data/processed/izzati_gono_by_state.csv")
