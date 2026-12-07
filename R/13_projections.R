@@ -114,19 +114,30 @@ subtitle = paste0("National incidence per 100,000; solid = observed, dashed = pr
 x = NULL, y = "Incidence per 100,000") +
 theme_std()
 save_both(p_nat, "amirah_projection_national", 10, 6)
-# State view for 2027: projected rate with 80% interval, per disease
+# State view for 2027: each panel sorted on its own; states whose whole 80% range
+# sits above the national projection are coloured, all others grey
+nat_2027 <- filter(proj, year == 2027, state == "Malaysia") %>%
+transmute(disease = factor(disease, levels = disease_order), national = forecast)
 proj_2027 <- filter(proj, year == 2027, state != "Malaysia") %>%
-mutate(disease = factor(disease, levels = disease_order))
-p_state <- ggplot(proj_2027, aes(forecast, reorder(state, forecast), colour = disease)) +
-geom_errorbarh(aes(xmin = lo80, xmax = hi80), height = 0, alpha = 0.5) +
-geom_point(size = 2) +
-facet_wrap(~ disease, scales = "free_x", nrow = 1, labeller = as_labeller(disease_labels)) +
-scale_colour_disease(guide = "none") +
-labs(title = "Projected 2027 incidence by state, with 80% intervals",
-subtitle = "Wide intervals: 8 annual points per state make state projections indicative only",
-x = "Incidence per 100,000 in 2027", y = NULL) +
+mutate(disease = factor(disease, levels = disease_order)) %>%
+left_join(nat_2027, by = "disease") %>%
+mutate(clearly_above = lo80 > national,
+state_key = paste(state, disease, sep = "___"),
+state_key = reorder(state_key, forecast))
+p_state <- ggplot(proj_2027, aes(forecast, state_key)) +
+geom_vline(data = nat_2027, aes(xintercept = national), linetype = "dashed", colour = "grey40") +
+geom_errorbarh(aes(xmin = lo80, xmax = hi80, colour = ifelse(clearly_above, as.character(disease), "other")),
+height = 0, linewidth = 0.9, alpha = 0.6) +
+geom_point(aes(colour = ifelse(clearly_above, as.character(disease), "other")), size = 2.4) +
+facet_wrap(~ disease, scales = "free", ncol = 2, labeller = as_labeller(disease_labels)) +
+scale_y_discrete(labels = function(x) sub("___.*$", "", x)) +
+scale_colour_manual(values = c(disease_colours, other = "grey70"), guide = "none") +
+labs(title = "Sarawak and Kuala Lumpur are projected to remain the main STD hotspots in 2027",
+subtitle = paste0("Dot = projected 2027 rate per 100,000 | line = 80% likely range | dashed = Malaysia\n",
+"Coloured = whole range above the national rate; grey = not clearly different"),
+x = "Projected incidence per 100,000 in 2027", y = NULL) +
 theme_std() + theme(panel.grid.major.y = element_blank())
-save_both(p_state, "amirah_projection_states_2027", 12, 6)
+save_both(p_state, "amirah_projection_states_2027", 11, 9)
 # ----------------------------------------------------------------------------
 # Console summary
 # ----------------------------------------------------------------------------
