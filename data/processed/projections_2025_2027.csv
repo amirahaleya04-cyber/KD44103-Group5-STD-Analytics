@@ -1,0 +1,193 @@
+"disease","state","best_model","year","forecast","lo80","hi80"
+"aids","Johor","naive",2025,4.76,2.91,6.61
+"aids","Johor","naive",2026,4.76,2.14,7.38
+"aids","Johor","naive",2027,4.76,1.55,7.97
+"aids","Kedah","naive",2025,3.92,3.13,4.71
+"aids","Kedah","naive",2026,3.92,2.8,5.04
+"aids","Kedah","naive",2027,3.92,2.55,5.29
+"aids","Kelantan","naive",2025,1.59,0,4.48
+"aids","Kelantan","naive",2026,1.59,0,5.68
+"aids","Kelantan","naive",2027,1.59,0,6.6
+"aids","Malaysia","naive",2025,3.6,2.74,4.46
+"aids","Malaysia","naive",2026,3.6,2.38,4.82
+"aids","Malaysia","naive",2027,3.6,2.1,5.1
+"aids","Melaka","naive",2025,6.78,4.81,8.75
+"aids","Melaka","naive",2026,6.78,3.99,9.57
+"aids","Melaka","naive",2027,6.78,3.37,10.19
+"aids","Negeri Sembilan","naive",2025,2.1,1.44,2.76
+"aids","Negeri Sembilan","naive",2026,2.1,1.17,3.03
+"aids","Negeri Sembilan","naive",2027,2.1,0.96,3.24
+"aids","Pahang","naive",2025,3.12,0.76,5.48
+"aids","Pahang","naive",2026,3.12,0,6.46
+"aids","Pahang","naive",2027,3.12,0,7.21
+"aids","Perak","naive",2025,3.31,2.49,4.13
+"aids","Perak","naive",2026,3.31,2.15,4.47
+"aids","Perak","naive",2027,3.31,1.89,4.73
+"aids","Perlis","naive",2025,2.7,0,5.63
+"aids","Perlis","naive",2026,2.7,0,6.85
+"aids","Perlis","naive",2027,2.7,0,7.78
+"aids","Pulau Pinang","naive",2025,1.44,0.24,2.64
+"aids","Pulau Pinang","naive",2026,1.44,0,3.14
+"aids","Pulau Pinang","naive",2027,1.44,0,3.52
+"aids","Sabah","naive",2025,1.39,0.47,2.31
+"aids","Sabah","naive",2026,1.39,0.09,2.69
+"aids","Sabah","naive",2027,1.39,0,2.98
+"aids","Sarawak","naive",2025,10.88,7.72,14.04
+"aids","Sarawak","naive",2026,10.88,6.41,15.35
+"aids","Sarawak","naive",2027,10.88,5.4,16.36
+"aids","Selangor","naive",2025,1.96,1.65,2.27
+"aids","Selangor","naive",2026,1.96,1.53,2.39
+"aids","Selangor","naive",2027,1.96,1.43,2.49
+"aids","Terengganu","naive",2025,2.19,1.13,3.25
+"aids","Terengganu","naive",2026,2.19,0.69,3.69
+"aids","Terengganu","naive",2027,2.19,0.36,4.02
+"aids","W.P. Kuala Lumpur","naive",2025,6.31,2.68,9.94
+"aids","W.P. Kuala Lumpur","naive",2026,6.31,1.18,11.44
+"aids","W.P. Kuala Lumpur","naive",2027,6.31,0.02,12.6
+"aids","W.P. Labuan","naive",2025,5.95,1.87,10.03
+"aids","W.P. Labuan","naive",2026,5.95,0.18,11.72
+"aids","W.P. Labuan","naive",2027,5.95,0,13.02
+"gonorrhea","Johor","naive",2025,10.42,7.46,13.38
+"gonorrhea","Johor","naive",2026,10.42,6.24,14.6
+"gonorrhea","Johor","naive",2027,10.42,5.3,15.54
+"gonorrhea","Kedah","naive",2025,5.95,3.88,8.02
+"gonorrhea","Kedah","naive",2026,5.95,3.02,8.88
+"gonorrhea","Kedah","naive",2027,5.95,2.36,9.54
+"gonorrhea","Kelantan","naive",2025,6.2,4.5,7.9
+"gonorrhea","Kelantan","naive",2026,6.2,3.8,8.6
+"gonorrhea","Kelantan","naive",2027,6.2,3.26,9.14
+"gonorrhea","Malaysia","naive",2025,11.92,9.04,14.8
+"gonorrhea","Malaysia","naive",2026,11.92,7.84,16
+"gonorrhea","Malaysia","naive",2027,11.92,6.92,16.92
+"gonorrhea","Melaka","naive",2025,17.87,12.89,22.85
+"gonorrhea","Melaka","naive",2026,17.87,10.83,24.91
+"gonorrhea","Melaka","naive",2027,17.87,9.25,26.49
+"gonorrhea","Negeri Sembilan","naive",2025,10.08,6.99,13.17
+"gonorrhea","Negeri Sembilan","naive",2026,10.08,5.72,14.44
+"gonorrhea","Negeri Sembilan","naive",2027,10.08,4.74,15.42
+"gonorrhea","Pahang","naive",2025,12.05,9.26,14.84
+"gonorrhea","Pahang","naive",2026,12.05,8.11,15.99
+"gonorrhea","Pahang","naive",2027,12.05,7.22,16.88
+"gonorrhea","Perak","naive",2025,8.33,5.97,10.69
+"gonorrhea","Perak","naive",2026,8.33,4.99,11.67
+"gonorrhea","Perak","naive",2027,8.33,4.24,12.42
+"gonorrhea","Perlis","naive",2025,11.12,6.85,15.39
+"gonorrhea","Perlis","naive",2026,11.12,5.08,17.16
+"gonorrhea","Perlis","naive",2027,11.12,3.73,18.51
+"gonorrhea","Pulau Pinang","naive",2025,9.11,6.84,11.38
+"gonorrhea","Pulau Pinang","naive",2026,9.11,5.89,12.33
+"gonorrhea","Pulau Pinang","naive",2027,9.11,5.17,13.05
+"gonorrhea","Sabah","naive",2025,13.87,10.88,16.86
+"gonorrhea","Sabah","naive",2026,13.87,9.64,18.1
+"gonorrhea","Sabah","naive",2027,13.87,8.69,19.05
+"gonorrhea","Sarawak","naive",2025,30.07,20.21,39.93
+"gonorrhea","Sarawak","naive",2026,30.07,16.12,44.02
+"gonorrhea","Sarawak","naive",2027,30.07,12.99,47.15
+"gonorrhea","Selangor","naive",2025,9.58,7.12,12.04
+"gonorrhea","Selangor","naive",2026,9.58,6.1,13.06
+"gonorrhea","Selangor","naive",2027,9.58,5.32,13.84
+"gonorrhea","Terengganu","naive",2025,5.77,2.96,8.58
+"gonorrhea","Terengganu","naive",2026,5.77,1.8,9.74
+"gonorrhea","Terengganu","naive",2027,5.77,0.91,10.63
+"gonorrhea","W.P. Kuala Lumpur","naive",2025,17.28,12.44,22.12
+"gonorrhea","W.P. Kuala Lumpur","naive",2026,17.28,10.44,24.12
+"gonorrhea","W.P. Kuala Lumpur","naive",2027,17.28,8.9,25.66
+"gonorrhea","W.P. Labuan","naive",2025,20.83,5.56,36.1
+"gonorrhea","W.P. Labuan","naive",2026,20.83,0,42.43
+"gonorrhea","W.P. Labuan","naive",2027,20.83,0,47.28
+"hiv","Johor","naive",2025,4.85,2.77,6.93
+"hiv","Johor","naive",2026,4.85,1.91,7.79
+"hiv","Johor","naive",2027,4.85,1.25,8.45
+"hiv","Kedah","naive",2025,5.19,4.23,6.15
+"hiv","Kedah","naive",2026,5.19,3.83,6.55
+"hiv","Kedah","naive",2027,5.19,3.53,6.85
+"hiv","Kelantan","naive",2025,5.56,3.92,7.2
+"hiv","Kelantan","naive",2026,5.56,3.24,7.88
+"hiv","Kelantan","naive",2027,5.56,2.72,8.4
+"hiv","Malaysia","drift",2025,9.19,7.91,10.48
+"hiv","Malaysia","drift",2026,9.04,7.11,10.96
+"hiv","Malaysia","drift",2027,8.88,6.39,11.37
+"hiv","Melaka","naive",2025,5.83,1.93,9.73
+"hiv","Melaka","naive",2026,5.83,0.32,11.34
+"hiv","Melaka","naive",2027,5.83,0,12.58
+"hiv","Negeri Sembilan","naive",2025,8.31,6.81,9.81
+"hiv","Negeri Sembilan","naive",2026,8.31,6.19,10.43
+"hiv","Negeri Sembilan","naive",2027,8.31,5.71,10.91
+"hiv","Pahang","naive",2025,7.56,5.94,9.18
+"hiv","Pahang","naive",2026,7.56,5.27,9.85
+"hiv","Pahang","naive",2027,7.56,4.76,10.36
+"hiv","Perak","naive",2025,4.86,3.69,6.03
+"hiv","Perak","naive",2026,4.86,3.2,6.52
+"hiv","Perak","naive",2027,4.86,2.83,6.89
+"hiv","Perlis","naive",2025,6.06,4.27,7.85
+"hiv","Perlis","naive",2026,6.06,3.53,8.59
+"hiv","Perlis","naive",2027,6.06,2.96,9.16
+"hiv","Pulau Pinang","naive",2025,12.89,10.11,15.67
+"hiv","Pulau Pinang","naive",2026,12.89,8.96,16.82
+"hiv","Pulau Pinang","naive",2027,12.89,8.08,17.7
+"hiv","Sabah","naive",2025,9.19,7.54,10.84
+"hiv","Sabah","naive",2026,9.19,6.86,11.52
+"hiv","Sabah","naive",2027,9.19,6.34,12.04
+"hiv","Sarawak","naive",2025,8.9,7.81,9.99
+"hiv","Sarawak","naive",2026,8.9,7.36,10.44
+"hiv","Sarawak","naive",2027,8.9,7.02,10.78
+"hiv","Selangor","naive",2025,14.74,12.44,17.04
+"hiv","Selangor","naive",2026,14.74,11.48,18
+"hiv","Selangor","naive",2027,14.74,10.75,18.73
+"hiv","Terengganu","naive",2025,5.2,3.81,6.59
+"hiv","Terengganu","naive",2026,5.2,3.23,7.17
+"hiv","Terengganu","naive",2027,5.2,2.79,7.61
+"hiv","W.P. Kuala Lumpur","naive",2025,16.68,13.31,20.05
+"hiv","W.P. Kuala Lumpur","naive",2026,16.68,11.92,21.44
+"hiv","W.P. Kuala Lumpur","naive",2027,16.68,10.85,22.51
+"hiv","W.P. Labuan","naive",2025,14.88,9.93,19.83
+"hiv","W.P. Labuan","naive",2026,14.88,7.88,21.88
+"hiv","W.P. Labuan","naive",2027,14.88,6.31,23.45
+"syphilis","Johor","naive",2025,10.95,9.38,12.52
+"syphilis","Johor","naive",2026,10.95,8.73,13.17
+"syphilis","Johor","naive",2027,10.95,8.23,13.67
+"syphilis","Kedah","naive",2025,9.83,6.72,12.94
+"syphilis","Kedah","naive",2026,9.83,5.43,14.23
+"syphilis","Kedah","naive",2027,9.83,4.44,15.22
+"syphilis","Kelantan","naive",2025,5.67,3.94,7.4
+"syphilis","Kelantan","naive",2026,5.67,3.23,8.11
+"syphilis","Kelantan","naive",2027,5.67,2.68,8.66
+"syphilis","Malaysia","drift",2025,17.64,15.93,19.36
+"syphilis","Malaysia","drift",2026,18.84,16.27,21.41
+"syphilis","Malaysia","drift",2027,20.03,16.71,23.35
+"syphilis","Melaka","naive",2025,25.51,20.94,30.08
+"syphilis","Melaka","naive",2026,25.51,19.05,31.97
+"syphilis","Melaka","naive",2027,25.51,17.6,33.42
+"syphilis","Negeri Sembilan","naive",2025,12.34,10.27,14.41
+"syphilis","Negeri Sembilan","naive",2026,12.34,9.41,15.27
+"syphilis","Negeri Sembilan","naive",2027,12.34,8.75,15.93
+"syphilis","Pahang","naive",2025,7.8,4.21,11.39
+"syphilis","Pahang","naive",2026,7.8,2.72,12.88
+"syphilis","Pahang","naive",2027,7.8,1.58,14.02
+"syphilis","Perak","naive",2025,13,10.96,15.04
+"syphilis","Perak","naive",2026,13,10.11,15.89
+"syphilis","Perak","naive",2027,13,9.46,16.54
+"syphilis","Perlis","naive",2025,7.75,4.74,10.76
+"syphilis","Perlis","naive",2026,7.75,3.5,12
+"syphilis","Perlis","naive",2027,7.75,2.54,12.96
+"syphilis","Pulau Pinang","naive",2025,21.38,15.46,27.3
+"syphilis","Pulau Pinang","naive",2026,21.38,13.01,29.75
+"syphilis","Pulau Pinang","naive",2027,21.38,11.13,31.63
+"syphilis","Sabah","naive",2025,14.11,11.9,16.32
+"syphilis","Sabah","naive",2026,14.11,10.99,17.23
+"syphilis","Sabah","naive",2027,14.11,10.29,17.93
+"syphilis","Sarawak","naive",2025,31.38,26.21,36.55
+"syphilis","Sarawak","naive",2026,31.38,24.06,38.7
+"syphilis","Sarawak","naive",2027,31.38,22.42,40.34
+"syphilis","Selangor","naive",2025,19.49,16.59,22.39
+"syphilis","Selangor","naive",2026,19.49,15.39,23.59
+"syphilis","Selangor","naive",2027,19.49,14.46,24.52
+"syphilis","Terengganu","naive",2025,6.58,4.27,8.89
+"syphilis","Terengganu","naive",2026,6.58,3.31,9.85
+"syphilis","Terengganu","naive",2027,6.58,2.57,10.59
+"syphilis","W.P. Kuala Lumpur","naive",2025,30.9,27.43,34.37
+"syphilis","W.P. Kuala Lumpur","naive",2026,30.9,26,35.8
+"syphilis","W.P. Kuala Lumpur","naive",2027,30.9,24.9,36.9
+"syphilis","W.P. Labuan","naive",2025,16.87,3.06,30.68
+"syphilis","W.P. Labuan","naive",2026,16.87,0,36.41
+"syphilis","W.P. Labuan","naive",2027,16.87,0,40.8

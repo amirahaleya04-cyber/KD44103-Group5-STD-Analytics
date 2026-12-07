@@ -1,0 +1,9 @@
+"disease","model","year","actual","predicted","error_pct"
+"aids","naive",2023,3.84,3.7,-3.6
+"aids","naive",2024,3.6,3.7,2.8
+"gonorrhea","naive",2023,9.62,5.56,-42.2
+"gonorrhea","naive",2024,11.92,5.56,-53.4
+"hiv","drift",2023,9.64,9.574,-0.7
+"hiv","drift",2024,9.35,9.428,0.8
+"syphilis","drift",2023,15.42,15.518,0.6
+"syphilis","drift",2024,16.45,16.756,1.9
