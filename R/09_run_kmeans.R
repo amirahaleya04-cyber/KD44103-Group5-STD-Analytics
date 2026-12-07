@@ -59,7 +59,7 @@ find_elbow <- function(k, wss) {
   x <- (k - min(k)) / diff(range(k)); y <- (wss - min(wss)) / diff(range(wss))
   n <- length(x)
   d <- abs((y[n] - y[1]) * x - (x[n] - x[1]) * y + x[n] * y[1] - y[n] * x[1]) /
-       sqrt((y[n] - y[1])^2 + (x[n] - x[1])^2)
+    sqrt((y[n] - y[1])^2 + (x[n] - x[1])^2)
   k[which.max(d)]
 }
 
@@ -77,7 +77,7 @@ rand_index <- function(a, b) {
 run_kmeans <- function(X, k_range = 2:8, k = NULL, seed = 2026, nstart = 50) {
   Xs <- scale(as.matrix(X)); D <- dist(Xs)
   k_range <- k_range[k_range >= 2 & k_range <= nrow(Xs) - 1]
-
+  
   set.seed(seed)
   fits <- lapply(k_range, function(kk) kmeans(Xs, centers = kk, nstart = nstart, iter.max = 100))
   metrics <- data.frame(
@@ -87,23 +87,23 @@ run_kmeans <- function(X, k_range = 2:8, k = NULL, seed = 2026, nstart = 50) {
     avg_silhouette = sapply(fits, function(f) mean(silhouette(f$cluster, D)[, "sil_width"])))
   metrics <- rbind(data.frame(k = 1, wss = sum(Xs^2), between_over_total = 0,
                               avg_silhouette = NA), metrics)
-
+  
   k_elbow <- find_elbow(metrics$k, metrics$wss)
   k_sil   <- metrics$k[which.max(metrics$avg_silhouette)]
   k_final <- if (is.null(k)) k_sil else k
   cat(sprintf("Elbow suggests k = %d; silhouette suggests k = %d; using k = %d\n",
               k_elbow, k_sil, k_final))
-
+  
   set.seed(seed)
   km  <- kmeans(Xs, centers = k_final, nstart = nstart, iter.max = 100)
   sil <- silhouette(km$cluster, D)
-
+  
   # Stability: re-run with 20 other seeds and compare with the final partition
   stab <- sapply(1:20, function(s) {
     set.seed(seed + s)
     rand_index(km$cluster, kmeans(Xs, k_final, nstart = nstart, iter.max = 100)$cluster)
   })
-
+  
   pca <- prcomp(Xs)
   assignments <- data.frame(state = rownames(Xs), cluster = factor(km$cluster),
                             silhouette = round(sil[, "sil_width"], 3),
@@ -111,7 +111,7 @@ run_kmeans <- function(X, k_range = 2:8, k = NULL, seed = 2026, nstart = 50) {
   profiles <- as.data.frame(X) %>% mutate(cluster = factor(km$cluster)) %>%
     group_by(cluster) %>%
     summarise(n_states = n(), across(everything(), ~ round(mean(.x), 3)), .groups = "drop")
-
+  
   list(k = k_final, k_elbow = k_elbow, k_silhouette = k_sil, model = km,
        metrics = metrics, assignments = assignments, profiles = profiles,
        avg_silhouette = mean(sil[, "sil_width"]), scaled = Xs, pca = pca,
@@ -130,7 +130,7 @@ plot_kmeans_results <- function(res) {
          x = "Number of clusters k", y = "Total WSS (standardised features)") +
     theme_std()
   save_plot(p_elbow, "elbow")
-
+  
   ms <- m[m$k >= 2, ]
   p_sil <- ggplot(ms, aes(k, avg_silhouette)) +
     geom_line() + geom_point(size = 2) +
@@ -141,7 +141,7 @@ plot_kmeans_results <- function(res) {
          x = "Number of clusters k", y = "Average silhouette width") +
     theme_std()
   save_plot(p_sil, "silhouette_by_k")
-
+  
   ve <- round(100 * summary(res$pca)$importance[2, 1:2], 1)
   label_layer <- if (requireNamespace("ggrepel", quietly = TRUE)) {
     ggrepel::geom_text_repel(aes(label = state), size = 3.2, show.legend = FALSE)
@@ -157,7 +157,7 @@ plot_kmeans_results <- function(res) {
          caption = "Features: log mean incidence and yearly trend for each disease, 2017-2024") +
     theme_std()
   save_plot(p_pca, "pca_states", height = 6)
-
+  
   sil_df <- res$assignments %>% arrange(cluster, silhouette) %>%
     mutate(state = factor(state, levels = state))
   p_sw <- ggplot(sil_df, aes(silhouette, state, fill = cluster)) +
@@ -168,7 +168,7 @@ plot_kmeans_results <- function(res) {
          x = "Silhouette width", y = NULL) +
     theme_std()
   save_plot(p_sw, "silhouette_states")
-
+  
   heat_order <- res$assignments %>% arrange(cluster, state) %>% pull(state)
   heat <- as.data.frame(res$scaled) %>%
     mutate(state = rownames(res$scaled), cluster = res$assignments$cluster) %>%
@@ -184,7 +184,7 @@ plot_kmeans_results <- function(res) {
     theme_std() + theme(axis.text.x = element_text(angle = 45, hjust = 1),
                         legend.position = "right", panel.grid = element_blank())
   save_plot(p_prof, "profile_heatmap", height = 7)
-
+  
   write.csv(m, "data/processed/delia_cluster_k_selection.csv", row.names = FALSE)
   write.csv(res$assignments[, c("state", "cluster", "silhouette")],
             "data/processed/delia_cluster_assignments.csv", row.names = FALSE)

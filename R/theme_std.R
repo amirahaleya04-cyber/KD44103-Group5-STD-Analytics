@@ -49,8 +49,8 @@ scale_fill_disease <- function(...) {
 
 # AI-assisted (Claude), 6 Dec 2026
 # ---- Shared model and two-colour palettes ------------------------------
-model_colours <- c(actual = "#191919", naive = "#7B46F8",
-                   ets = "#FE5E32", spark_lm = "#B8CE52")
+model_colours <- c(actual = "#191919", naive = "#7c48f8",
+                   ets = "#fe5f34", spark_lm = "#b9cf54")
 
 # For any graph with two colours. First = down/second group, second = up/main group
 pair_colours <- c("#7A93AC", "#5C1F2E")
@@ -104,3 +104,4 @@ recolour_aids_heatmap <- function(p) {
     name = "Per 100,000") +
     scale_colour_manual(values = c(`FALSE` = "#191919", `TRUE` = "#191919"))
 }
+
