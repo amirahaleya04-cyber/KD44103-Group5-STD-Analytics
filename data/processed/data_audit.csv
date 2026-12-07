@@ -1,0 +1,14 @@
+"check","value"
+"Rows",640
+"Columns",5
+"Missing cells",0
+"Duplicate state-disease-year rows",0
+"Negative case counts",0
+"Non-integer case counts",0
+"Distinct years",8
+"Distinct states (incl. Malaysia total)",16
+"Distinct diseases",5
+"Rows with zero cases",116
+"Zero-case rows that are chancroid",111
+"States with incomplete panel",0
+"National row != sum of states",0
