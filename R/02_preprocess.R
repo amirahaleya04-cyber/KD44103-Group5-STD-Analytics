@@ -1,5 +1,5 @@
 # 02_preprocess.R - Data audit, cleaning, validation and feature engineering
-# KD44103 Group 5 (Amirah)
+# KD44103 Group 5 (Thenershini)
 # AI-assisted (Claude), 7 Dec 2026
 # Run after R/01_build_db.R, from the project root: source("R/02_preprocess.R")
 # Stages: 1 Load, 2 Audit, 3 Clean, 4 Validate, 5 Features, 6 Save
