@@ -1,0 +1,5 @@
+source("R/02_preprocess.R")
+system("git add .")
+system('git commit -m "Add 02_preprocess.R script"')
+system("git pull --no-rebase --no-edit")
+system("git push")
