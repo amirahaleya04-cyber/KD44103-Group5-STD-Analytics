@@ -18,7 +18,7 @@ source("R/theme_std.R")
 # AI-assisted (Claude), 5 Dec 2026
 # Stop early with a clear message if the database does not exist yet.
 if (!file.exists("data/std.db")) {
-  stop("data/std.db not found. Run R/01_build_db.R and R/02_clean_std.R first.")
+  stop("data/std.db not found. Run R/01_build_db.R and R/02_preprocess.R first.")
 }
 dir.create("dashboard/plots", showWarnings = FALSE, recursive = TRUE)
 dir.create("data/processed", showWarnings = FALSE, recursive = TRUE)

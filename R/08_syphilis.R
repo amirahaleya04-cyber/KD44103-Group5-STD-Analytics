@@ -1,8 +1,8 @@
 # 08_syphilis.R - Syphilis pipeline: checks, EDA, trend model, forecast (Delia)
 # AI-assisted (Claude, Anthropic), 6 Dec 2026
 #
-# Needs data/std.db from R/01_build_db.R and R/02_clean_std.R.
-# Note: the raw data spells the disease "syphillis"; 02_clean_std.R recodes it
+# Needs data/std.db from R/01_build_db.R and R/02_preprocess.R.
+# Note: the raw data spells the disease "syphillis"; 02_preprocess.R recodes it
 # to "syphilis", so std_clean / std_national use "syphilis".
 # Writes PNG + .rds to dashboard/plots/ with the prefix delia_syphilis_,
 # and tables to data/processed/delia_syphilis_*.csv.
@@ -17,7 +17,7 @@ library(DBI); library(RSQLite); library(dplyr); library(tidyr); library(ggplot2)
 source("R/theme_std.R")
 
 if (!file.exists("data/std.db")) {
-  stop("data/std.db not found. Run R/01_build_db.R and R/02_clean_std.R first.")
+  stop("data/std.db not found. Run R/01_build_db.R and R/02_preprocess.R first.")
 }
 dir.create("dashboard/plots", showWarnings = FALSE, recursive = TRUE)
 dir.create("data/processed", showWarnings = FALSE, recursive = TRUE)

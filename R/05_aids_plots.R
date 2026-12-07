@@ -1,5 +1,5 @@
 # 05_aids_plots.R - AIDS exploratory and forecast plots (Thenershini)
-# Needs data/std.db from 01_build_db.R and 02_clean_std.R.
+# Needs data/std.db from 01_build_db.R and 02_preprocess.R.
 # Writes PNG + .rds to dashboard/plots/ with the prefix thenershini_aids_.
 # Model comparison across diseases is Amirah's plot, so it is not repeated here.
 #

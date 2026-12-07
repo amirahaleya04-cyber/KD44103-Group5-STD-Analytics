@@ -10,7 +10,7 @@
 #   trend_<disease> = slope of incidence on year         - whether it is rising
 # Features with zero variance are dropped automatically.
 #
-# Needs data/std.db from R/01_build_db.R and R/02_clean_std.R.
+# Needs data/std.db from R/01_build_db.R and R/02_preprocess.R.
 # Writes PNG + .rds to dashboard/plots/delia_cluster_*, tables to
 # data/processed/delia_cluster_*.csv.
 #
@@ -22,7 +22,7 @@ library(DBI); library(RSQLite); library(dplyr); library(tidyr); library(ggplot2)
 source("R/theme_std.R")
 
 if (!file.exists("data/std.db")) {
-  stop("data/std.db not found. Run R/01_build_db.R and R/02_clean_std.R first.")
+  stop("data/std.db not found. Run R/01_build_db.R and R/02_preprocess.R first.")
 }
 dir.create("dashboard/plots", showWarnings = FALSE, recursive = TRUE)
 dir.create("data/processed", showWarnings = FALSE, recursive = TRUE)

@@ -121,7 +121,7 @@ Run the scripts in the following order to maintain the correct data dependencies
 | ---- | ------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
 | 1    | `R/01_build_db.R`         | Amirah               | Imports the MOH and DOSM CSV datasets into SQLite and prepares the population table.                                      | `data/std.db`                                           |
 | 2    | `01b_ingest_api.R`        | Thenershini          | Retrieves STD data from the JSON API and validates it against the CSV dataset.                                            | `raw_std_api`, `api_metadata`, `api_csv_validation.csv` |
-| 3    | `R/02_clean_std.R`        | Amirah / Thenershini | Cleans STD data, joins population estimates, recomputes incidence and prepares state-level and national-level tables.     | `std_clean`, `std_national`                             |
+| 3    | `R/02_preprocess.R`        | Amirah / Thenershini | Cleans STD data, joins population estimates, recomputes incidence and prepares state-level and national-level tables.     | `std_clean`, `std_national`                             |
 | 4    | `R/03_run_forecast.R`     | Amirah               | Defines `run_forecast()` to compare naive, ETS and Spark MLlib linear regression models using a 2023–2024 holdout period. | Forecast results                                        |
 | 5    | `R/04_benchmark.R`        | Amirah               | Defines `run_benchmark()` to compare R and Spark processing performance at different data sizes.                          | `benchmark_results.csv`                                 |
 | 6    | `R/05_aids_plots.R`       | Thenershini          | Performs AIDS exploratory analysis and generates visualisations.                                                          | `dashboard/plots/thenershini_aids_*`                    |
@@ -143,7 +143,7 @@ source("R/01_build_db.R")
 
 source("01b_ingest_api.R")  # Requires internet access
 
-source("R/02_clean_std.R")
+source("R/02_preprocess.R")
 ```
 
 If the cleaning script only defines the `clean_std()` function, execute it using:
@@ -230,7 +230,7 @@ KD44103-Group5-STD-Analytics/
 │
 ├── R/
 │   ├── 01_build_db.R
-│   ├── 02_clean_std.R
+│   ├── 02_preprocess.R
 │   ├── 03_run_forecast.R
 │   ├── 04_benchmark.R
 │   ├── 05_aids_plots.R

@@ -13,7 +13,7 @@ if (!file.exists(news_file)) {
   stop("data/raw/news_headlines.csv not found. Put the news CSV in data/raw/ first.")
 }
 if (!file.exists("data/std.db")) {
-  stop("data/std.db not found. Run R/01_build_db.R and R/02_clean_std.R first.")
+  stop("data/std.db not found. Run R/01_build_db.R and R/02_preprocess.R first.")
 }
 
 
