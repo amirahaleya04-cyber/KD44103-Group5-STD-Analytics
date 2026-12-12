@@ -1,0 +1,17 @@
+"evaluation","level","model_label","mean_rank","wins","mean_skill_vs_naive"
+"Holdout 2023-24","National","Drift",2,2,0.274
+"Holdout 2023-24","National","Naive",2.25,1,0
+"Holdout 2023-24","National","Pooled ridge",2.75,1,-6.053
+"Holdout 2023-24","National","ETS",3,0,-0.93
+"Holdout 2023-24","State","Naive",1.25,3,0
+"Holdout 2023-24","State","Drift",2.5,0,-0.303
+"Holdout 2023-24","State","Pooled ridge",2.75,1,-0.744
+"Holdout 2023-24","State","ETS",3.5,0,-0.604
+"Rolling origin 2022-24","National","Naive",2,0,0
+"Rolling origin 2022-24","National","ETS",2.25,2,-0.058
+"Rolling origin 2022-24","National","Drift",2.5,1,-0.184
+"Rolling origin 2022-24","National","Pooled ridge",3.25,1,-0.584
+"Rolling origin 2022-24","State","Naive",1.5,2,0
+"Rolling origin 2022-24","State","ETS",2.5,1,-0.272
+"Rolling origin 2022-24","State","Drift",2.75,0,-0.271
+"Rolling origin 2022-24","State","Pooled ridge",3.25,1,-0.249

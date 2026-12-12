@@ -1,0 +1,4 @@
+"origin","model","tuned"
+2021,"ridge","lambda=13"
+2022,"ridge","lambda=0.001"
+2023,"ridge","lambda=7"

@@ -1,0 +1,65 @@
+"evaluation","level","disease","model","model_label","n","RMSE","MAE","MAPE","skill_vs_naive","rank"
+"Holdout 2023-24","National","aids","naive","Naive",2,0.122,0.12,3.212,0,1
+"Holdout 2023-24","National","aids","drift","Drift",2,0.147,0.119,3.127,-0.212,2
+"Holdout 2023-24","National","aids","ets","ETS",2,0.391,0.373,9.92,-2.217,3
+"Holdout 2023-24","National","aids","ridge","Pooled ridge",2,2.293,2.18,59.274,-17.845,4
+"Holdout 2023-24","National","gonorrhea","ridge","Pooled ridge",2,3.939,3.868,35.578,0.262,1
+"Holdout 2023-24","National","gonorrhea","naive","Naive",2,5.335,5.21,47.78,0,2
+"Holdout 2023-24","National","gonorrhea","ets","ETS",2,6.745,6.56,60.038,-0.264,3
+"Holdout 2023-24","National","gonorrhea","drift","Drift",2,6.894,6.695,61.231,-0.292,4
+"Holdout 2023-24","National","hiv","drift","Drift",2,0.072,0.072,0.759,0.73,1
+"Holdout 2023-24","National","hiv","naive","Naive",2,0.268,0.225,2.394,0,2
+"Holdout 2023-24","National","hiv","ets","ETS",2,0.638,0.636,6.689,-1.382,3
+"Holdout 2023-24","National","hiv","ridge","Pooled ridge",2,2.242,2.136,22.616,-7.375,4
+"Holdout 2023-24","National","syphilis","drift","Drift",2,0.227,0.202,1.248,0.869,1
+"Holdout 2023-24","National","syphilis","ridge","Pooled ridge",2,0.443,0.439,2.746,0.744,2
+"Holdout 2023-24","National","syphilis","ets","ETS",2,1.486,1.485,9.318,0.143,3
+"Holdout 2023-24","National","syphilis","naive","Naive",2,1.733,1.655,10.292,0,4
+"Holdout 2023-24","State","aids","naive","Naive",30,1.436,0.871,22.671,0,1
+"Holdout 2023-24","State","aids","drift","Drift",30,1.783,1.115,31.722,-0.242,2
+"Holdout 2023-24","State","aids","ets","ETS",30,2.065,1.29,29.17,-0.438,3
+"Holdout 2023-24","State","aids","ridge","Pooled ridge",30,2.552,2.089,85.12,-0.777,4
+"Holdout 2023-24","State","gonorrhea","ridge","Pooled ridge",30,6.036,4.603,38.232,0.047,1
+"Holdout 2023-24","State","gonorrhea","naive","Naive",30,6.333,5.558,51.621,0,2
+"Holdout 2023-24","State","gonorrhea","drift","Drift",30,9.771,7.729,67.762,-0.543,3
+"Holdout 2023-24","State","gonorrhea","ets","ETS",30,9.851,7.702,65.93,-0.555,4
+"Holdout 2023-24","State","hiv","naive","Naive",30,0.979,0.765,10.359,0,1
+"Holdout 2023-24","State","hiv","drift","Drift",30,1.227,1.01,13.531,-0.253,2
+"Holdout 2023-24","State","hiv","ets","ETS",30,2.093,1.476,18.677,-1.138,3
+"Holdout 2023-24","State","hiv","ridge","Pooled ridge",30,3.146,2.685,39.015,-2.213,4
+"Holdout 2023-24","State","syphilis","naive","Naive",30,3.123,2.608,18.949,0,1
+"Holdout 2023-24","State","syphilis","ridge","Pooled ridge",30,3.221,2.651,19.635,-0.031,2
+"Holdout 2023-24","State","syphilis","drift","Drift",30,3.663,2.381,18.646,-0.173,3
+"Holdout 2023-24","State","syphilis","ets","ETS",30,4.017,3.324,24.862,-0.286,4
+"Rolling origin 2022-24","National","aids","ets","ETS",3,0.552,0.497,13.318,0.08,1
+"Rolling origin 2022-24","National","aids","naive","Naive",3,0.599,0.46,12.447,0,2
+"Rolling origin 2022-24","National","aids","drift","Drift",3,0.788,0.582,15.722,-0.315,3
+"Rolling origin 2022-24","National","aids","ridge","Pooled ridge",3,1.423,1.422,38.277,-1.375,4
+"Rolling origin 2022-24","National","gonorrhea","ridge","Pooled ridge",3,2.342,2.251,27.55,0.153,1
+"Rolling origin 2022-24","National","gonorrhea","naive","Naive",3,2.765,2.48,26.975,0,2
+"Rolling origin 2022-24","National","gonorrhea","drift","Drift",3,3.568,3.362,39.857,-0.29,3
+"Rolling origin 2022-24","National","gonorrhea","ets","ETS",3,3.648,2.985,28.669,-0.319,4
+"Rolling origin 2022-24","National","hiv","ets","ETS",3,0.719,0.702,7.314,0.031,1
+"Rolling origin 2022-24","National","hiv","naive","Naive",3,0.742,0.54,5.597,0,2
+"Rolling origin 2022-24","National","hiv","drift","Drift",3,1.012,0.655,6.765,-0.364,3
+"Rolling origin 2022-24","National","hiv","ridge","Pooled ridge",3,1.5,1.454,15.132,-1.02,4
+"Rolling origin 2022-24","National","syphilis","drift","Drift",3,1.752,1.106,7.667,0.235,1
+"Rolling origin 2022-24","National","syphilis","naive","Naive",3,2.292,1.943,13.095,0,2
+"Rolling origin 2022-24","National","syphilis","ets","ETS",3,2.346,2.042,13.734,-0.024,3
+"Rolling origin 2022-24","National","syphilis","ridge","Pooled ridge",3,2.506,1.621,11.233,-0.094,4
+"Rolling origin 2022-24","State","aids","naive","Naive",45,1.574,0.965,24.864,0,1
+"Rolling origin 2022-24","State","aids","ets","ETS",45,1.781,1.125,25.962,-0.132,2
+"Rolling origin 2022-24","State","aids","drift","Drift",45,1.845,1.22,31.763,-0.172,3
+"Rolling origin 2022-24","State","aids","ridge","Pooled ridge",45,2.022,1.582,53.003,-0.285,4
+"Rolling origin 2022-24","State","gonorrhea","ridge","Pooled ridge",45,3.983,2.912,34.859,0,1
+"Rolling origin 2022-24","State","gonorrhea","naive","Naive",45,3.983,3.133,36.866,0,2
+"Rolling origin 2022-24","State","gonorrhea","drift","Drift",45,6.398,4.422,49.548,-0.606,3
+"Rolling origin 2022-24","State","gonorrhea","ets","ETS",45,6.559,4.635,53.109,-0.647,4
+"Rolling origin 2022-24","State","hiv","naive","Naive",45,1.152,0.866,10.723,0,1
+"Rolling origin 2022-24","State","hiv","drift","Drift",45,1.477,1.117,13.807,-0.282,2
+"Rolling origin 2022-24","State","hiv","ets","ETS",45,1.624,1.2,14.473,-0.41,3
+"Rolling origin 2022-24","State","hiv","ridge","Pooled ridge",45,1.877,1.536,20.458,-0.629,4
+"Rolling origin 2022-24","State","syphilis","ets","ETS",45,3.215,2.645,21.335,0.1,1
+"Rolling origin 2022-24","State","syphilis","naive","Naive",45,3.574,2.529,19.179,0,2
+"Rolling origin 2022-24","State","syphilis","drift","Drift",45,3.668,2.414,19.446,-0.026,3
+"Rolling origin 2022-24","State","syphilis","ridge","Pooled ridge",45,3.868,2.712,20.623,-0.082,4
