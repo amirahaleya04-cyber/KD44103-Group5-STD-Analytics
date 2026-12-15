@@ -9,168 +9,63 @@ output:
 
 ```{r setup, include=FALSE}
 # ======================================================================
-# Final dashboard built from the .rds plots in dashboard/plots/.
+# Final dashboard in four parts:
+#   Part 1  Dashboard Overview (descriptive)
+#   Part 2  Statistical and Predictive Analysis
+#   Part 3  News Analysis (text mining)
+#   Part 4  Conclusion and Discussion
 #
-# To make it: open this file in RStudio and then click "Knit".
+# The data and charts come from three scripts in R/:
+#   R/theme_dashboard.R     colour palette and chart theme
+#   R/15_dashboard_data.R   loads data/std.db and data/processed/*.csv
+#   R/16_dashboard_charts.R one function per chart
 #
-# AI-assisted (Claude), 5 Dec 2026: the dashboard layout, the helper
+# To make it: open this file in RStudio and click "Knit".
+# Run the R/ scripts 01 to 14 first so that the database and CSV files exist.
+# AI-assisted (Claude), 16 Dec 2026
 # ======================================================================
 knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE,
-                      fig.width = 8, fig.height = 4.8, out.width = "100%")
+                      fig.width = 8, fig.height = 4.6, out.width = "100%",
+                      dev = "png", dpi = 150)
 
 library(flexdashboard)
-library(tidyverse)
-library(DBI)
-library(RSQLite)
-library(tidytext)     
 
-# Shared team theme and colours (R/theme_std.R)
-source("../R/theme_std.R")
-
-plot_dir  <- "plots"
-
-# plot_mode = "png" : always use the .png file
-# plot_mode = "auto": use the .rds file if it exists, otherwise use the .png
-plot_mode <- "png"
-
-# Dashboard colours (from the colour palette we chose)
-navy     <- "#1B2A3D"   # Ink Navy
-cream    <- "#EDE3C8"   # Parchment Cream
-burgundy <- "#5C1F2E"   # Burgundy Leather
-
-# Colours for the two clusters (names must match the cluster labels 1 and 2)
-cluster_colours <- c("1" = "#5C1F2E", "2" = "#7A93AC")
-
-# Draw one saved plot. If no file is found, show a clear message in the dashboard instead of stop the knit.
-
-show_plot <- function(name) {
-  rds_path <- file.path(plot_dir, paste0(name, ".rds"))
-  png_path <- file.path(plot_dir, paste0(name, ".png"))
-
-  # 1. Try the .rds first. If drawing fails, ok becomes FALSE.
- 
-  if (plot_mode == "auto" && file.exists(rds_path)) {
-    ok <- tryCatch({ print(readRDS(rds_path)); TRUE },
-                   error = function(e) FALSE)
-    if (ok) return(invisible(NULL))
-  }
-
-  # 2. Use the .png if the .rds is missing or failed
-  if (file.exists(png_path)) {
-    knitr::include_graphics(png_path)
-  } else {
-    plot.new()
-    text(0.5, 0.5, paste("Plot not found:", name))
-  }
-}
-
-
-# Same as show_plot(), but loads the .rds and changes its colours.
-# If the .rds cannot be drawn, it falls back to the normal .png.
-# Usage: show_plot_recolour("plot_name", scale_fill_manual(values = ...))
-
-show_plot_recolour <- function(name, ...) {
-  rds_path <- file.path(plot_dir, paste0(name, ".rds"))
-  ok <- FALSE
-  if (file.exists(rds_path)) {
-    ok <- tryCatch({ print(readRDS(rds_path) + list(...)); TRUE },
-                   error = function(e) FALSE)
-  }
-  if (ok) return(invisible(NULL))
-  show_plot(name)
-}
-
-# Load a saved .rds plot and recolour it with a function from theme_std.R.
-# Falls back to the .png (old colours) if that fails.
-
-show_recoloured <- function(name, recolour) {
-  rds_path <- file.path(plot_dir, paste0(name, ".rds"))
-  ok <- file.exists(rds_path) &&
-    tryCatch({
-      obj <- readRDS(rds_path)
-      if (!inherits(obj, "ggplot")) stop("the .rds does not hold a ggplot")
-      print(recolour(obj)); TRUE
-    }, error = function(e) { message(name, ": ", conditionMessage(e)); FALSE })
-  if (!ok) show_plot(name)
-  else invisible(NULL)
-}
-
-# ---- Data from the SQL database (needed for value boxes and one chart) ----
-
-db_path <- "../data/std.db"
-nat  <- tibble()
-news <- tibble()
-if (file.exists(db_path)) {
-  con <- dbConnect(SQLite(), db_path)
-  nat <- dbReadTable(con, "std_national") |> as_tibble()
-  if ("news_clean" %in% dbListTables(con)) {
-    news <- dbReadTable(con, "news_clean") |> as_tibble()
-  }
-  dbDisconnect(con)
-}
-
-tot <- nat |>
-  group_by(disease) |>
-  summarise(cases = sum(cases), .groups = "drop")
-
-get_total <- function(d) {
-  v <- tot$cases[tot$disease == d]
-  if (length(v) == 0) NA else v
-}
-fmt <- function(x) format(x, big.mark = ",")
-
-# ---- News numbers used in the text and in the coverage chart ----
-
-disease_patterns <- c(
-  gonorrhea = "gonorrh?oea|gonorrhea|gonorea|gonore",
-  syphilis  = "syphilis|sifilis",
-  hiv       = "\\bhiv\\b",
-  aids      = "\\baids\\b",
-  chancroid = "chancroid"
-)
-
-n_items   <- nrow(news)
-news_text <- if (n_items > 0) {
-  str_to_lower(paste(news$headline, replace_na(news$text, "")))
-} else {
-  character(0)
-}
-
-mentions <- tibble(
-  disease = names(disease_patterns),
-  n = as.integer(vapply(disease_patterns,
-                        function(p) sum(str_detect(news_text, p)),
-                        integer(1)))
-)
-
-mention_n   <- function(d) mentions$n[mentions$disease == d]
-hiv_pct     <- round(100 * mention_n("hiv") / n_items)
-gonosyph_n  <- mention_n("gonorrhea") + mention_n("syphilis")
-cases_gs    <- round(100 * sum(tot$cases[tot$disease %in% c("gonorrhea", "syphilis")]) /
-                       sum(tot$cases))
+root <- ".."              # project root, seen from dashboard/
+in_dashboard <- TRUE      # stops 16_dashboard_charts.R saving PNG files
+source(file.path(root, "R/15_dashboard_data.R"))
+source(file.path(root, "R/16_dashboard_charts.R"))
 ```
 
-
 ```{css, echo=FALSE}
-/* ---------- Dashboard look: Ink Navy, Parchment Cream, Burgundy Leather ---------- */
+/* ---------- Palette: Phthalo Green, Mustard Green, Light Gray, Deep Space Sparkle, Moonstone Blue ---------- */
+:root {
+  --phthalo: #19350C;
+  --mustard: #687D31;
+  --lgray:   #D5D3CC;
+  --sparkle: #406768;
+  --moon:    #6FA9BB;
+}
+
 body, #dashboard-container, .dashboard-column {
-  background-color: #EDE3C8 !important;
+  background-color: var(--lgray) !important;
   font-family: "Segoe UI", Helvetica, Arial, sans-serif;
-  color: #1B2A3D;
+  color: var(--phthalo);
 }
 
 /* Top navigation bar */
 .navbar, .navbar-inverse, .navbar-default {
-  background-color: #1B2A3D !important;
+  background-color: var(--phthalo) !important;
   border: none !important;
-  box-shadow: 0 2px 8px rgba(27, 42, 61, 0.25);
+  box-shadow: 0 2px 10px rgba(25, 53, 12, 0.30);
 }
 .navbar-brand, .navbar-inverse .navbar-brand, .navbar .navbar-title {
-  color: #EDE3C8 !important;
-  font-weight: 700;
+  color: #F2F1EC !important;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 21px !important;
+  letter-spacing: 0.3px;
 }
 .navbar-inverse .navbar-nav > li > a, .navbar-default .navbar-nav > li > a {
-  color: #EDE3C8 !important;
+  color: #F2F1EC !important;
   border-radius: 999px;
   margin: 8px 3px;
   padding: 7px 16px !important;
@@ -179,26 +74,48 @@ body, #dashboard-container, .dashboard-column {
 .navbar-inverse .navbar-nav > .active > a,
 .navbar-inverse .navbar-nav > .active > a:hover,
 .navbar-inverse .navbar-nav > .active > a:focus,
-.navbar-default .navbar-nav > .active > a {
-  background-color: #5C1F2E !important;
-  color: #EDE3C8 !important;
+.navbar-inverse .navbar-nav > .open > a,
+.navbar-inverse .navbar-nav > .open > a:hover,
+.navbar-inverse .navbar-nav > .open > a:focus {
+  background-color: var(--mustard) !important;
+  color: #FFFFFF !important;
 }
 
-/* Cards (every chart box) */
+/* Drop-down menu for Part 2 */
+.dropdown-menu {
+  background-color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 14px !important;
+  box-shadow: 0 6px 18px rgba(25, 53, 12, 0.20);
+  padding: 6px !important;
+}
+.dropdown-menu > li > a {
+  color: var(--phthalo) !important;
+  border-radius: 10px;
+  padding: 8px 14px !important;
+}
+.dropdown-menu > li > a:hover, .dropdown-menu > .active > a {
+  background-color: var(--moon) !important;
+  color: #FFFFFF !important;
+}
+
+/* Cards */
 .chart-wrapper {
   background-color: #FFFFFF !important;
   border: none !important;
-  border-radius: 20px !important;
-  box-shadow: 0 3px 12px rgba(27, 42, 61, 0.12);
+  border-radius: 18px !important;
+  box-shadow: 0 3px 12px rgba(25, 53, 12, 0.10);
   overflow: hidden;
 }
 .chart-title {
   background: transparent !important;
   border: none !important;
-  color: #1B2A3D !important;
-  font-size: 18px !important;
-  font-weight: 700 !important;
+  color: var(--phthalo) !important;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 20px !important;
+  font-weight: 400 !important;
   padding: 16px 22px 4px 22px !important;
+  border-left: 6px solid var(--mustard) !important;
 }
 .chart-stage {
   padding: 6px 22px 14px 22px;
@@ -209,43 +126,51 @@ body, #dashboard-container, .dashboard-column {
 }
 .chart-stage p {
   font-size: 15px;
-  line-height: 1.55;
-  color: #1B2A3D;
+  line-height: 1.6;
+  color: #24301F;
 }
-.chart-stage strong { color: #5C1F2E; }
+.chart-stage strong { color: var(--sparkle); }
 
-/* Plot images: never taller than the card, always centred */
-.chart-stage img {
-  max-width: 100% !important;
-  max-height: 460px !important;
-  width: auto !important;
-  height: auto !important;
-  display: block;
-  align-self: center;
-  object-fit: contain;
-  margin: 0 auto 10px auto;
-  border-radius: 12px;
+/* Plain text cards in Part 4 */
+.chart-stage h4 {
+  font-family: Georgia, "Times New Roman", serif;
+  color: var(--mustard);
+  margin-top: 4px;
 }
 
-/* KPI cards on the Overview page */
+/* Note box */
+.note {
+  background: #EEF5F7;
+  border-left: 5px solid var(--moon);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+}
+
+/* KPI cards */
 .value-box {
-  border-radius: 20px !important;
-  box-shadow: 0 3px 12px rgba(27, 42, 61, 0.18);
-  color: #EDE3C8 !important;
+  border-radius: 18px !important;
+  box-shadow: 0 3px 12px rgba(25, 53, 12, 0.18);
+  color: #FFFFFF !important;
 }
-.value-box .value { font-size: 44px !important; font-weight: 700; color: #EDE3C8 !important; }
-.value-box .caption { color: #EDE3C8 !important; opacity: 0.85; }
-.value-box .icon i { color: rgba(237, 227, 200, 0.35) !important; }
+.value-box .value {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 40px !important;
+  font-weight: 400;
+  color: #FFFFFF !important;
+}
+.value-box .caption { color: #FFFFFF !important; opacity: 0.9; font-size: 14px; }
+.value-box .icon i { color: rgba(255, 255, 255, 0.28) !important; }
 
-/* ---------- Fix: plot and takeaway share the card, nothing overlaps ---------- */
+/* Plot and takeaway share the card */
 .chart-stage .chart-shim {
   display: flex;
   flex-direction: column;
-  overflow-y: auto;            /* very long text scrolls instead of being cut */
+  overflow-y: auto;
 }
 .chart-stage .image-container {
-  position: static !important; /* stop the image covering the whole card */
-  background: none !important; /* hide flexdashboard's background copy */
+  position: static !important;
+  background: none !important;
   flex: 1 1 0;
   min-height: 300px;
   display: flex;
@@ -259,12 +184,55 @@ body, #dashboard-container, .dashboard-column {
   object-fit: contain;
   margin: 0 !important;
 }
+.chart-stage img {
+  max-width: 100% !important;
+  max-height: 460px !important;
+  display: block;
+  margin: 0 auto 10px auto;
+}
 .chart-shim > p:not(.image-container) {
   flex: 0 0 auto;
-  margin: 0;
+  margin: 0 0 8px 0;
 }
 
-/* ---------- Printing / Save as PDF: every tab, one after another ---------- */
+/* Tables */
+.chart-stage table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.chart-stage th { background: var(--phthalo); color: #FFFFFF; padding: 7px 10px; text-align: left; }
+.chart-stage td { padding: 6px 10px; border-bottom: 1px solid #E6E4DE; }
+.chart-stage tr:nth-child(even) td { background: #F6F5F1; }
+
+/* Rows with only text (no chart, no value box) grow to fit their text,
+   so there is no empty white space under short paragraphs */
+.dashboard-row:not(:has(img)):not(:has(.value-box)),
+.dashboard-row:not(:has(img)):not(:has(.value-box)) .chart-wrapper,
+.dashboard-row:not(:has(img)):not(:has(.value-box)) .chart-stage,
+.dashboard-row:not(:has(img)):not(:has(.value-box)) .chart-shim {
+  height: auto !important;
+  min-height: 0 !important;
+  position: static !important;
+}
+.dashboard-row:not(:has(img)):not(:has(.value-box)) { display: flex !important; align-items: stretch; }
+.dashboard-row:not(:has(img)):not(:has(.value-box)) .chart-wrapper { flex: 1 1 0 !important; }
+
+/* Pipeline flow diagram */
+.flow { display: flex; align-items: stretch; gap: 8px; flex-wrap: wrap; margin: 6px 0 10px 0; }
+.flow .step {
+  flex: 1 1 150px;
+  background: #F6F5F1;
+  border-top: 6px solid var(--sparkle);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.flow .step b { display: block; font-family: Georgia, "Times New Roman", serif; font-size: 18px; color: var(--phthalo); margin-bottom: 4px; }
+.flow .arrow { align-self: center; font-size: 26px; color: var(--mustard); }
+.flow .step:nth-child(3) { border-top-color: var(--moon); }
+.flow .step:nth-child(5) { border-top-color: var(--mustard); }
+.flow .step:nth-child(7) { border-top-color: var(--phthalo); }
+.flow .step:nth-child(9) { border-top-color: var(--sparkle); }
+
+/* ---------- Printing / Save as PDF: every page, one after another ---------- */
 @media print {
   * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
   @page { size: A4 landscape; margin: 8mm; }
@@ -279,442 +247,520 @@ body, #dashboard-container, .dashboard-column {
   .chart-stage, .chart-shim { display: block !important; position: static !important; overflow: visible !important; }
   .chart-stage .image-container { display: block !important; min-height: 0 !important; }
   .chart-stage .image-container img { width: 100% !important; height: auto !important; max-height: 125mm !important; }
-  .value-box { display: inline-block !important; width: 18% !important; height: 32mm !important;
-               vertical-align: top; background-color: #1B2A3D !important; }
-  .value-box .inner, .value-box .value, .value-box .caption { color: #EDE3C8 !important; }
-  .value-box .value { font-size: 30px !important; }
+  .value-box { display: inline-block !important; width: 23% !important; height: 32mm !important; vertical-align: top; }
+  .value-box .value { font-size: 28px !important; }
   .value-box .icon { display: none !important; }
 }
 ```
 
-Overview
+
+Summary {data-navmenu="Part 1 Overview"}
 =====================================
 
 Row {data-height=140}
 -------------------------------------
 
-### HIV cases, 2017 to 2024
+### Average STD cases per year, 2017 to 2024
 
 ```{r}
-valueBox(fmt(get_total("hiv")), icon = "fa-virus",
-         color = navy)
+valueBox(fmt(avg_year), icon = "fa-chart-simple", color = "#19350C")
 ```
 
-### AIDS cases, 2017 to 2024
+### Total STD cases, 2017 to 2024
 
 ```{r}
-valueBox(fmt(get_total("aids")), icon = "fa-ribbon",
-         color = navy)
+valueBox(fmt(total_cases), icon = "fa-virus", color = "#406768")
 ```
 
-### Syphilis cases, 2017 to 2024
+### Highest year (`r peak_year$year`)
 
 ```{r}
-valueBox(fmt(get_total("syphilis")), icon = "fa-notes-medical",
-         color = burgundy)
+valueBox(fmt(peak_year$cases), icon = "fa-arrow-trend-up", color = "#687D31")
 ```
 
-### Gonorrhoea cases, 2017 to 2024
+### State with most cases (`r top_state$state`)
 
 ```{r}
-valueBox(fmt(get_total("gonorrhea")), icon = "fa-notes-medical",
-         color = navy)
+valueBox(fmt(top_state$cases), icon = "fa-location-dot", color = "#6FA9BB")
 ```
 
-### Chancroid cases, 2017 to 2024
-
-```{r}
-valueBox(fmt(get_total("chancroid")), icon = "fa-notes-medical",
-         color = navy)
-```
-
-Row {data-height=260}
+Row {data-height=330}
 -------------------------------------
 
-### Key messages
+### Key findings at a glance
 
-**Syphilis increased steadily.** Reported national cases rose from 2,591 in 2017 to 5,602 in 2024, while incidence increased from about 8 to 16.5 per 100,000.
+**Cases are rising again.** Reported cases dropped during COVID-19 to `r fmt(low_year$cases)` in `r low_year$year`, then climbed every year to `r fmt(cases_2024)` in 2024, the highest in the eight years.
 
-**Gonorrhoea fell before rebounding.** Cases declined from 3,364 in 2017 to 1,461 in 2021, then increased to 4,060 in 2024, above the 2017 level.
+**Syphilis is the biggest concern.** Syphilis cases more than doubled from `r fmt(nat_cases("syphilis", 2017))` in 2017 to `r fmt(nat_cases("syphilis", 2024))` in 2024, and our forecast says it will keep rising.
 
-**HIV and AIDS followed different patterns.** HIV case counts fluctuated within a relatively narrow annual range, while AIDS cases dipped in 2018 and 2021 before recovering from 2022.
+**Three states stand out.** `r paste(cluster1_states, collapse = ", ")` have higher rates than the other states for most diseases.
 
-**Chancroid was rarely reported.** Only 16 cases were recorded across the eight-year period, so state-level patterns and forecasts should be interpreted cautiously.
+**News talks about HIV, not syphilis.** HIV appears in `r ment_pct("hiv")`% of the news we collected, while syphilis and gonorrhoea, which make up `r share_gs`% of cases, are rarely mentioned.
 
-**Media attention does not match the burden.** In the news we collected, HIV appears in about `r hiv_pct`% of items, while gonorrhoea and syphilis together are about `r cases_gs`% of reported cases but get very little coverage (see the News page).
-
-Row {data-height=190}
+Row {data-height=640}
 -------------------------------------
 
-### About this dashboard
+### Average STD cases per year by disease
 
-**Data.** State level yearly STD cases for five diseases (2017 to 2024) from data.gov.my, joined with DOSM state population. Incidence is recomputed per 100,000 people. News headlines and statements were collected by hand and stored in the same SQL database.
+```{r}
+plot_avg_by_disease()
+```
 
-**Pipeline.** Raw data, then SQL (SQLite), then cleaning and processing in R and Spark, then analysis and forecasting, then this dashboard.
+Across all five diseases, Malaysia reported an average of **`r fmt(avg_year)` cases a year**. Syphilis (`r fmt(dis_avg("syphilis"))` a year) and HIV (`r fmt(dis_avg("hiv"))` a year) have the highest averages, while chancroid averages only `r fmt1(dis_avg("chancroid"))` cases a year.
 
-**Reading the charts.** Perlis and W.P. Labuan have fewer than 500,000 people, so a few cases can make their incidence look very high. Every chart has a short takeaway written under it.
+### Total STD cases by year
 
-HIV and Forecasting
+```{r}
+plot_cases_by_year()
+```
+
+Total cases fell to a low of **`r fmt(low_year$cases)` in `r low_year$year`** and then rose every year to **`r fmt(cases_2024)` in 2024**, which is `r pct(cases_2024, cases_2017)`% higher than in 2017. Most of the recent growth comes from syphilis and gonorrhoea.
+
+Row {data-height=680}
+-------------------------------------
+
+### Total STD cases by state
+
+```{r, fig.height = 5.4}
+plot_cases_by_state()
+```
+
+**`r by_state$state[1]`** (`r fmt(by_state$cases[1])`), **`r by_state$state[2]`** (`r fmt(by_state$cases[2])`) and **`r by_state$state[3]`** (`r fmt(by_state$cases[3])`) reported the most cases. These totals follow population size closely, so the State Patterns page uses rates per 100,000 people to compare states fairly.
+
+### Infected vs non-infected by year
+
+<div class="note">
+**Testing data is not available.** The MOH dataset only holds the number of reported cases. It does not record how many people were tested, so a true infected vs non-infected split cannot be made. Treating the rest of the population as "non-infected" would be wrong, because most people were never tested. The chart below shows the closest measure the data supports: reported cases per 100,000 people.
+</div>
+
+```{r, fig.height = 3.8}
+plot_rate_by_year()
+```
+
+The combined rate dropped to `r fmt1(by_year$rate[by_year$year == 2021])` per 100,000 in 2021 and reached `r fmt1(by_year$rate[by_year$year == 2024])` in 2024.
+
+
+Data and Pipeline {data-navmenu="Part 1 Overview"}
+=====================================
+
+Row {data-height=300}
+-------------------------------------
+
+### How the data moves from source to dashboard
+
+<div class="flow">
+<div class="step"><b>1. Collect</b>STD cases (CSV and JSON API) from the Ministry of Health, population from DOSM, and news headlines</div>
+<div class="arrow">&#10140;</div>
+<div class="step"><b>2. Store</b>Everything is saved in one SQLite database, so all scripts read the same data</div>
+<div class="arrow">&#10140;</div>
+<div class="step"><b>3. Clean</b>R fixes spelling and state names, joins population, and works out rates per 100,000</div>
+<div class="arrow">&#10140;</div>
+<div class="step"><b>4. Analyse</b>R and Apache Spark find trends, group similar states, forecast future cases and mine the news text</div>
+<div class="arrow">&#10140;</div>
+<div class="step"><b>5. Show</b>This dashboard, built with R Markdown and flexdashboard</div>
+</div>
+
+Row {data-height=360}
+-------------------------------------
+
+### Three types of data used
+
+| Type of data | What it is | Where it comes from | Size |
+|---|---|---|---|
+| **Structured** (table) | STD cases by state, disease and year | MOH, data.gov.my (CSV file) | `r fmt(n_raw_std)` rows |
+| **Structured** (table) | Population by state, sex, age and ethnicity | DOSM, OpenDOSM (CSV file) | `r fmt(n_raw_pop)` rows |
+| **Semi-structured** (JSON) | The same STD data, read from the open API | data.gov.my API | `r fmt(n_api)` records |
+| **Unstructured** (text) | News headlines and statements about STDs | `r n_sources` news sources, collected by hand | `r n_items` items |
+
+### Checking the data
+
+**The API and the CSV agree.** We downloaded the STD data twice, once as a CSV file and once from the JSON API. `r fmt(api_matched)` of `r fmt(api_rows)` rows matched exactly, so we can trust the CSV we used for analysis.
+
+**Population was adjusted before working out rates.** DOSM gives population in thousands, so it was converted to real numbers. MOH reports Putrajaya under Kuala Lumpur, so the population was grouped the same way.
+
+**Our rates were compared with MOH's published rates.** See the chart below.
+
+Row {data-height=620}
+-------------------------------------
+
+### Published rates for 2020 to 2021 were up to `r max_gap_pct`% off
+
+```{r}
+plot_incidence_match()
+```
+
+When we recalculated every rate, all rows matched MOH's published rates for 2022 to 2024, but in 2020 and 2021 only `r round(inc_check_year$pct_match[inc_check_year$year == 2020])`% to `r round(inc_check_year$pct_match[inc_check_year$year == 2021])`% matched, with gaps of up to `r max_gap_pct`%. The pattern fits DOSM revising its population figures after the 2020 Census. Our fix was to recalculate every rate with one population source, so all eight years compare fairly.
+
+### R vs Apache Spark: which handles more data better?
+
+```{r}
+plot_benchmark()
+```
+
+R was faster for our data size (`r round(bench_small$r_seconds, 2)` seconds vs `r round(bench_small$spark_seconds, 2)` seconds for Spark). But when the data was made `r round(size_growth)` times bigger, R's time grew about `r round(r_growth, 1)` times while Spark's grew only `r round(spark_growth, 1)` times. Spark takes a few seconds to start up, but it copes with growth much better, so it is the better choice for very large data.
+
+
+Trend Analysis {data-navmenu="Part 2 Analysis"}
+=====================================
+
+Row {data-height=680}
+-------------------------------------
+
+### STD trend: rate per 100,000 people by disease
+
+```{r}
+plot_trend_incidence()
+```
+
+Syphilis rose from **`r fmt1(nat_inc("syphilis", 2017))` to `r fmt1(nat_inc("syphilis", 2024))` per 100,000** and is now the highest-rate disease. Gonorrhoea fell to `r fmt1(nat_inc("gonorrhea", 2021))` in 2021 and then climbed to `r fmt1(nat_inc("gonorrhea", 2024))` in 2024. HIV slowly declined and AIDS stayed fairly flat.
+
+### Change in cases, 2017 to 2024
+
+```{r}
+plot_change_2017_2024()
+```
+
+Syphilis cases more than doubled (`r nat_cases("syphilis", 2017) |> fmt()` to `r nat_cases("syphilis", 2024) |> fmt()`). Gonorrhoea ended `r pct(nat_cases("gonorrhea", 2024), nat_cases("gonorrhea", 2017))`% above its 2017 level after its 2021 dip. HIV and AIDS were slightly lower in 2024 than in 2017.
+
+Row {data-height=620}
+-------------------------------------
+
+### Growth index (2017 = 100)
+
+```{r}
+plot_growth_index()
+```
+
+The shaded COVID-19 years show a clear dip for gonorrhoea, HIV and AIDS. Syphilis kept rising through this period and grew fastest after 2021.
+
+### COVID-19 and recovery, compared with 2019
+
+```{r}
+plot_covid_change()
+```
+
+Gonorrhoea fell **`r abs(cov_val("gonorrhea", "drop_2019_2021_pct"))`%** from 2019 to 2021, then ended `r cov_val("gonorrhea", "change_2019_2024_pct")`% above 2019 by 2024. Syphilis barely dropped (`r cov_val("syphilis", "drop_2019_2021_pct")`%) and was `r cov_val("syphilis", "change_2019_2024_pct")`% higher by 2024. Every disease dropped at the same time and bounced back, so the dip was most likely less testing during lockdown, not fewer infections.
+
+
+State Patterns {data-navmenu="Part 2 Analysis"}
 =====================================
 
 Row {data-height=720}
 -------------------------------------
 
-### HIV incidence by state
+### Average incidence by state and disease
 
-```{r}
-show_plot("amirah_hiv_trend")
+```{r, fig.height = 5.6}
+plot_state_heatmap()
 ```
 
-- Kuala Lumpur remained one of the highest-incidence states, although its rate declined from roughly 25 per 100,000 in 2017 to about 17 in 2024. In contrast, Sabah showed a gradual increase from around 5.5 to 9 per 100,000. The dashed national line provides a reference for comparing state rates.
+Sarawak, W.P. Kuala Lumpur and Melaka have high rates across several diseases, not just one. W.P. Labuan also ranks high, mainly for gonorrhoea and HIV. Kelantan and Terengganu are low for every disease. Perlis and W.P. Labuan have small populations, so a few cases can move their rates a lot.
 
-### Model comparison across diseases
+### Combined incidence by state, 2017 vs 2024
 
-```{r}
-show_recoloured("amirah_model_comparison", recolour_models)
+```{r, fig.height = 5.6}
+plot_state_dumbbell()
 ```
 
-- The naive model achieved the lowest RMSE for all four forecasted diseases: HIV (0.98), AIDS (1.44), syphilis (3.12) and gonorrhoea (6.33). For syphilis, Spark regression had a slightly lower MAPE (16.04%) than naive (18.95%), but its RMSE was higher. With only six training years and substantial year-to-year changes, the more complex models did not consistently improve prediction accuracy.
+`r up_states` of the 15 states had a higher combined rate in 2024 than in 2017. In 2024 the highest rates were in **`r top_2024$state[1]`** (`r fmt1(top_2024$y2024[1])`), **`r top_2024$state[2]`** (`r fmt1(top_2024$y2024[2])`) and **`r top_2024$state[3]`** (`r fmt1(top_2024$y2024[3])`).
 
-Row {data-height=720}
+
+Row {data-height=620}
 -------------------------------------
 
-### HIV forecast against actual values
+### East Malaysia vs Peninsular Malaysia
 
 ```{r}
-show_plot("amirah_hiv_forecast")
+plot_region_rate()
 ```
 
-- The HIV holdout comparison shows that forecast accuracy varies across states and models. Overall, the naive model performed best by RMSE (0.98) and MAPE (10.36%), so it was the most reliable of the three methods for this two-year test period.
+Selangor has the most cases because it has the most people, but per person East Malaysia is higher. Its rate is now **`r gap_2024`% above** Peninsular Malaysia, up from `r gap_2017`% in 2017.
 
-### R and Spark run time
+### Which states' rates grew the most since 2017?
 
-```{r}
-show_plot("amirah_benchmark")
+```{r, fig.height = 5.6}
+plot_growth_heatmap()
 ```
 
-- R ran faster at every tested data size; at 270,063 rows it took about 0.18 seconds compared with 3.22 seconds for Spark. However, when the dataset increased tenfold, R runtime grew roughly tenfold while Spark runtime grew only about 1.4 times. Spark therefore showed better relative scaling in this benchmark, although its start-up overhead made it slower at the tested sizes.
+**`r top_growth$state`'s `r tolower(disease_labels[as.character(top_growth$disease)])` rate is `r sprintf("%.1f", top_growth$growth_x)` times** its 2017 level, the biggest rise in the data. Penang is not in the top three for total cases, so it would be missed by looking at totals only. Syphilis rose in almost every state. Grey cells had fewer than 30 cases in 2017, which is too few for a fair comparison.
 
 
-AIDS
+K-means Clustering {data-navmenu="Part 2 Analysis"}
 =====================================
 
-Row {data-height=720}
--------------------------------------
-
-### National AIDS cases and incidence
-
-```{r}
-show_plot("thenershini_aids_national")
-```
-
-- AIDS cases fell to 919 in 2018 and 878 in 2021, then increased to approximately 1,200–1,280 cases annually from 2022 to 2024. The incidence series follows the same overall pattern, indicating a national rebound after the 2021 low.
-
-### AIDS incidence by state
-
-```{r}
-show_plot("thenershini_aids_trend")
-```
-
-- The five states highlighted for the highest average AIDS incidence are Melaka, Sarawak, W.P. Kuala Lumpur, Johor and Perlis. Sarawak shows the clearest recent increase, rising sharply after 2021 and remaining the highest of the highlighted states in 2023–2024.
-
-Row {data-height=720}
--------------------------------------
-
-### AIDS incidence by state and year
-
-```{r}
-show_recoloured("thenershini_aids_heatmap", recolour_aids_heatmap)
-```
-
-- Melaka, Sarawak and W.P. Kuala Lumpur show comparatively high AIDS incidence across much of the period. Sarawak stands out for its sharp increase from 2022, while Melaka begins at a high level but declines over time.
-
-### Forecast against actual values
-
-```{r}
-show_recoloured("thenershini_aids_forecast", recolour_models)
-```
-
-- The naive model gave the lowest overall AIDS forecast error (RMSE 1.44), compared with ETS (2.07) and Spark regression (2.28). Its advantage is an average across states; individual state forecasts still differ, particularly where incidence changed sharply.
-
-Row {data-height=720}
--------------------------------------
-
-### Forecast lines for the top states
-
-```{r}
-show_recoloured("thenershini_aids_forecast_lines", recolour_models)
-```
-
-- Sarawak is the clearest underprediction: its actual incidence was 12.07 in 2023 and 10.88 in 2024, while even the naive forecast was 9.5 in both years. The ETS and Spark forecasts were lower still.
-
-
-Syphilis
-=====================================
-
-Row {data-height=720}
--------------------------------------
-
-### National syphilis cases and incidence
-
-```{r}
-show_plot("delia_syphilis_national")
-```
-
-- National syphilis cases increased from 2,591 in 2017 to 5,602 in 2024, while incidence rose from about 8 to 16.5 per 100,000. The increase was sustained overall, making syphilis a major and growing reported burden in this dataset.
-
-### Year-on-year change
-
-```{r}
-show_recoloured("delia_syphilis_yoy_change", recolour_pair)
-```
-
-- Syphilis cases increased in most years, with little change during 2020–2021. The strongest year-on-year rise occurred in 2022 (about 35%), followed by further increases of roughly 10% in 2023 and 9% in 2024.
-
-Row {data-height=720}
--------------------------------------
-
-### Syphilis incidence by state over time
-
-```{r}
-show_plot("delia_syphilis_state_trends")
-```
-
-- Pulau Pinang and Melaka show the steepest sustained increases in syphilis incidence. Pulau Pinang rose to around four times its 2017 level by 2024, while Melaka rose to roughly three times its 2017 level. Sarawak and W.P. Kuala Lumpur also increased markedly in the later years.
-
-### Syphilis incidence by state and year
-
-```{r}
-show_plot("delia_syphilis_heatmap")
-```
-
-- Higher incidence values become more common in the later years. In 2024, Sarawak (about 31.4 per 100,000) and W.P. Kuala Lumpur (about 30.9) were highest, followed by Melaka (about 25.5) and Pulau Pinang (about 21.4).
-
-Row {data-height=720}
--------------------------------------
-
-### State ranking
-
-```{r}
-show_plot("delia_syphilis_state_ranking")
-```
-
-- This ranking is for 2024. Sarawak (about 31.4 per 100,000), W.P. Kuala Lumpur (30.9) and Melaka (25.5) had the highest syphilis incidence. Kelantan (about 5.7) and Terengganu (about 6.6) were lowest. The dashed line marks the Malaysia rate of 16.45.
-
-### Spread of state incidence by year
-
-```{r}
-show_plot("delia_syphilis_spread_by_year")
-```
-
-- The median state incidence rose from about 6 per 100,000 in 2017 to around 13 in 2024. The distribution also widened, showing that state rates became more spread out as the national burden increased; the rise was not confined to one state.
-
-Row {data-height=720}
--------------------------------------
-
-### Forecast on the 2023 to 2024 holdout
-
-```{r}
-show_recoloured("delia_syphilis_forecast_holdout", recolour_models)
-```
-
-- Across the 2023–2024 state-level holdout, the naive model had the lowest RMSE (3.12), followed by Spark regression (3.61) and ETS (4.02). Spark had the lowest MAPE (16.04%), compared with 18.95% for naive and 24.86% for ETS, so the preferred model depends on which error measure is prioritised.
-
-### Trend projection
-
-```{r}
-show_recoloured("delia_syphilis_trend_projection", recolour_models)
-```
-
-- The quasi-Poisson trend model projects national syphilis cases to rise from 5,602 in 2024 to about 6,239 in 2025, 6,923 in 2026 and 7,568 in 2027. The 95% interval widens over time. This is a trend-based projection, not a guarantee; it assumes recent patterns continue and does not account for future changes in testing, reporting or prevention.
-
-
-Clustering
-=====================================
-
-Row {data-height=720}
+Row {data-height=560}
 -------------------------------------
 
 ### Choosing k: elbow method
 
-```{r}
-show_plot("delia_cluster_elbow")
+```{r, fig.height = 4}
+plot_elbow()
 ```
 
-- The elbow plot marks k = 4, where the reduction in within-cluster variation begins to become less steep. However, the curve has no sharp bend, so the elbow is not decisive; the silhouette result provides a separate basis for choosing k.
+We asked the computer to split the 15 states into 1 to 8 groups (k), and measured how close the states in each group are (lower is tighter).
+
+The line keeps falling with no sharp bend. The "elbow" rule hints at 4 groups, but the signal is weak, so we also used the silhouette test on the right.
 
 ### Choosing k: silhouette score
 
-```{r}
-show_plot("delia_cluster_silhouette_by_k")
+```{r, fig.height = 4}
+plot_silhouette_k()
 ```
 
-- The highest average silhouette score occurs at k = 2 (about 0.347). This does not agree with the elbow plot, which suggests k = 4. The team selected k = 2 because it gives the strongest average separation by silhouette, while recognising that the clustering is only moderate.
+The silhouette score checks how well each state fits its own group compared with the other groups. It goes up to 1, and higher is better.
 
-Row {data-height=720}
+Two groups scored best (**k = `r best_k_sil$k`**, score `r round(best_k_sil$avg_silhouette, 3)`), so we used two clusters. A score of about 0.35 means the groups are real but not sharply separated.
+
+Row {data-height=640}
+-------------------------------------
+
+### States on the first two principal components
+
+```{r, fig.height = 4.8}
+plot_cluster_pca()
+```
+
+**Cluster 1** holds `r paste(cluster1_states, collapse = ", ")`. These three states sit far to the right, away from the other 12. The two components together explain `r sum(var_pc)`% of the variation.
+
+### Cluster profiles
+
+```{r, fig.height = 4.8}
+plot_cluster_profile()
+```
+
+Cluster 1 has higher rates for every disease and a much faster rise in syphilis. Across states, HIV and syphilis rates are strongly linked (r = `r r_hiv_syph`): states with more HIV also tend to have more syphilis. This is a link, not proof that one causes the other. Cluster 2 is the larger, lower-rate group. These are relative profiles, not fixed risk levels.
+
+Row {data-height=560}
 -------------------------------------
 
 ### Silhouette of each state
 
-```{r}
-show_plot_recolour("delia_cluster_silhouette_states",
-                   scale_fill_manual(values = cluster_colours, name = "Cluster"))
+```{r, fig.height = 4.2}
+plot_silhouette_states()
 ```
 
-- With k = 2, most states have positive silhouette widths, indicating a reasonable fit. Terengganu, Perlis, Kedah, Pahang and Kelantan score above 0.5. Sarawak (-0.10) and W.P. Kuala Lumpur (-0.015) have negative values, while Melaka is close to zero (0.072), so these three states are not cleanly separated by the two-cluster
-
-### States on the first two principal components
-
-```{r}
-show_plot_recolour("delia_cluster_pca_states",
-                   scale_colour_manual(values = cluster_colours, name = "Cluster"))
-```
-
-- The first two principal components explain about 59.9% of the variation (35.5% and 24.4%). Cluster 1 contains Melaka, Sarawak and W.P. Kuala Lumpur, separated from the other 12 states. These three states also have high syphilis incidence in 2024. W.P. Labuan is separated on the second component but remains in cluster 2.
+`r sum(clusters$silhouette > 0.5)` states, led by Terengganu, Perlis and Kedah, fit their cluster well (above 0.5). Sarawak and W.P. Kuala Lumpur are slightly negative and Melaka is close to zero, so the high-rate group is real but not tightly packed.
 
 
-Row {data-height=720}
--------------------------------------
-
-### Cluster profiles
-
-```{r}
-show_plot("delia_cluster_profile_heatmap")
-```
-
-- Cluster 1 is the smaller, higher-incidence profile: Melaka, Sarawak and W.P. Kuala Lumpur have higher average levels across the disease features, especially syphilis, gonorrhoea and HIV. Cluster 2 contains the other 12 states and has generally lower average levels. These are relative profiles based on the selected features, not fixed risk categories.
-
-
-Data Checks
+Forecasting {data-navmenu="Part 2 Analysis"}
 =====================================
 
-Row {data-height=720}
+Row {data-height=860}
 -------------------------------------
 
-### Recomputed incidence against published incidence
+### Forecast for each STD, 2025 to 2027
 
-```{r}
-show_plot("delia_incidence_validation")
+```{r, fig.width = 10, fig.height = 6.4}
+plot_forecast()
 ```
 
-- Recomputed incidence generally follows the published MOH values, with many observations close to the perfect-match line and within the chart's tolerance. Some differences remain, particularly for HIV and AIDS at higher rates. The comparison supports using the recomputed rates for broad pattern analysis, but the values should not be treated as exact reproductions of every published figure.
+Syphilis is the only disease projected to keep rising, from `r fmt1(nat_inc("syphilis", 2024))` in 2024 to about **`r fmt1(pn("syphilis", 2027))` per 100,000 in 2027**. HIV is projected to drift down slightly to `r fmt1(pn("hiv", 2027))`. AIDS (`r fmt1(pn("aids", 2027))`) and gonorrhoea (`r fmt1(pn("gonorrhea", 2027))`) are held flat by the naive model, and the gonorrhoea band is wide because its rate swung sharply. Chancroid is not forecast because almost all of its yearly values are zero.
 
-### Difference by year
+Row {data-height=420}
+-------------------------------------
+
+### Projected national incidence per 100,000
 
 ```{r}
-show_plot("delia_incidence_match_by_year")
+knitr::kable(table_projection(), align = "llccc")
 ```
 
-- Matching is weakest in 2017–2018 and again in 2020–2021, while all five diseases show full matching in 2022–2024 in this check. This time pattern suggests that population-denominator revisions affect some earlier years more than recent years. Interpret early-year incidence comparisons with extra care.
+Values in brackets are the 80% prediction interval. These forecasts assume recent patterns continue. They do not account for future changes in testing, reporting or prevention.
 
 
-Gonorrhoea and Chancroid
+Model Comparison {data-navmenu="Part 2 Analysis"}
 =====================================
 
-Row {data-height=720}
+Row {data-height=260}
 -------------------------------------
 
-### National gonorrhoea incidence
+### What the forecasting models are
 
-```{r}
-show_plot("izzati_gono_trend")
-```
+**Naive:** next year will be the same as this year. Very simple, and a good baseline to beat.
 
--. Gonorrhoea incidence declined from about 10.5 per 100,000 in 2017 to 4.5 in 2021, then increased to 11.9 in 2024, the highest value in the period. Although the decline overlaps the COVID-19 period, these data alone cannot explain the causes of the decrease or subsequent rebound.
+**Drift:** carries on the average change of past years, like extending a straight line from the first year to the last.
 
-### Average gonorrhoea incidence by state
+**ETS (exponential smoothing):** a weighted average that gives more weight to recent years.
 
-```{r}
-show_plot("izzati_gono_state_avg")
-```
+**Spark regression:** a straight-line trend fitted with Apache Spark's machine learning library (MLlib).
 
-- Sarawak had the highest gonorrhoea incidence in 2024 (about 30.1 per 100,000), followed by W.P. Labuan (20.8), Melaka (17.9) and W.P. Kuala Lumpur (17.3). Terengganu recorded the lowest rate at about 5.8. Rates in small-population states such as Labuan and Perlis can change sharply when case counts are low, so these comparisons should be interpreted cautiously.
+**Pooled ridge:** one regression trained on all states together, with a flag for the COVID-19 years.
 
+**Shallow XGBoost:** a small set of decision trees, also trained on all states together.
 
-Row {data-height=800}
+### How we tested them
+
+**Holdout test:** we trained each model on 2017 to 2022 only, then asked it to predict 2023 and 2024, years we already know, and compared the predictions with the real values. **Rolling-origin test:** we repeated this one year at a time for 2022, 2023 and 2024.
+
+**RMSE** is the typical size of the miss, in cases per 100,000 people. **MAPE** is the typical miss as a percentage. For both, **lower is better**.
+
+Row {data-height=760}
 -------------------------------------
 
-### Gonorrhoea incidence by state and year
+### Comparing all forecasting methods
 
-```{r}
-show_plot("izzati_gono_heatmap")
+```{r, fig.width = 10, fig.height = 6}
+plot_model_rmse_all()
 ```
 
-- Gonorrhoea incidence varies across both states and years rather than following one uniform national pattern. In 2024, the highest rates were recorded in Sarawak (30.1 per 100,000), W.P. Labuan (20.8), Melaka (17.9) and W.P. Kuala Lumpur (17.3), while Terengganu was lowest (5.8). The heatmap allows state-year differences to be compared directly.
+No single method won everywhere. **Naive won `r perf_wins$wins[perf_wins$model_label == "Naive"]` of the `r n_tests` holdout tests**, more than any other method. For national syphilis, which rises steadily, `r perf_best("National", "syphilis")` and drift were best. For gonorrhoea, with its COVID-19 dip and rebound, the methods trained on all states together did best (`r perf_best("National", "gonorrhea")` nationally, `r perf_best("State", "gonorrhea")` by state). With only eight yearly points per series, more complex models such as deep learning would mostly learn noise.
 
-Row {data-height=720}
+Row {data-height=600}
 -------------------------------------
 
-### Chancroid cases per year
+### RMSE by model and disease: naive, ETS and Spark
 
-```{r}
-show_plot("izzati_chancroid_bar")
+```{r, fig.height = 4.4}
+plot_rmse()
 ```
 
-- Chancroid was rarely reported in this dataset, with only 16 cases across the eight years. Annual counts ranged from zero to four, with no cases recorded in 2022. This small number is insufficient for reliable trend modelling, so year-to-year changes should not be overinterpreted.
+The naive model had the **lowest RMSE for all four diseases**. RMSE punishes big misses, so naive was the safest choice when rates changed sharply between years.
 
-### Chancroid cases by state
+### MAPE by model and disease: naive, ETS and Spark
 
-```{r}
-show_plot("izzati_chancroid_state")
+```{r, fig.height = 4.4}
+plot_mape()
 ```
 
-- All 16 recorded chancroid cases came from six states: Selangor (7), Melaka (3), Johor (2), Sarawak (2), Pulau Pinang (1) and Pahang (1). Nine states recorded no cases during the eight-year period. Because the total is very small, this distribution should be treated as a description of reported cases rather than evidence of underlying state-level risk.
+Naive also had the lowest MAPE for HIV, AIDS and gonorrhoea. For syphilis, Spark regression had a lower MAPE (`r fmt1(syph$MAPE[syph$model == "spark_lm"])`%) than naive (`r fmt1(syph$MAPE[syph$model == "naive"])`%), because its upward trend fits the steady rise better in percentage terms. Gonorrhoea errors are high for every model because of its 2021 dip and fast rebound.
 
-News and Text Mining
+Row {data-height=460}
+-------------------------------------
+
+### RMSE and MAPE evaluation table
+
+```{r}
+knitr::kable(table_metrics(), align = "llrrr")
+```
+
+### Best model at the national level
+
+```{r}
+knitr::kable(table_national_best(), align = "llrlr")
+```
+
+At the national level the series is smoother, so the drift model (which carries the recent trend forward) wins for HIV and syphilis. Naive stays best for AIDS and gonorrhoea. These national winners are the models used on the Forecasting page.
+
+
+Part 3 News Analysis
 =====================================
 
-Row {data-height=720}
+Row {data-height=140}
 -------------------------------------
 
-### How often news mention each disease
+### News items analysed
 
 ```{r}
-show_plot("izzati_news_keywords")
+valueBox(n_items, icon = "fa-newspaper", color = "#19350C")
 ```
 
-- HIV and AIDS account for most disease mentions in the collected news. Gonorrhoea and syphilis together appear in only r gonosyph_n items out of r n_items, while chancroid is rarely mentioned. Some years contain very few collected items, including 2017 and 2020, so year-to-year differences should be interpreted cautiously. These counts describe this news sample, not all Malaysian media coverage.
-
-### Most frequent words
+### Items that mention HIV
 
 ```{r}
-show_plot("izzati_news_top_words")
+valueBox(paste0(ment_pct("hiv"), "%"), icon = "fa-virus", color = "#406768")
 ```
 
-- HIV is the most frequent term, followed by AIDS. Other prominent words include Malay terms related to percentages, infection, treatment, patients and illness, alongside words about people, relationships, medicine and sex. This suggests that the collected coverage focuses strongly on HIV/AIDS and health-related discussion. The word list reflects the vocabulary in the collected headlines and statements, not a complete measure of public concern.
+### Items that mention syphilis or gonorrhoea
 
-Row {data-height=720}
+```{r}
+valueBox(n_syph_gono,
+         icon = "fa-notes-medical", color = "#687D31")
+```
+
+### Share of cases from syphilis and gonorrhoea
+
+```{r}
+valueBox(paste0(share_gs, "%"), icon = "fa-scale-unbalanced", color = "#6FA9BB")
+```
+
+Row {data-height=620}
 -------------------------------------
 
-### Words that make each year different (TF-IDF)
+### STD mention frequency
 
 ```{r}
-show_plot("izzati_news_tfidf")
+plot_mentions()
 ```
 
-- The year-specific terms show how news vocabulary differs over time. In 2020, “koronavirus” and “perjanjian” stand out; in 2021, “positif” and “Pahang” are distinctive; and in 2023, “teknologi”, “STD” and “gonorrhoea” appear among the leading terms. In 2024, “pelajar”, “sumbangan” and “universiti” stand out. TF-IDF identifies words that are relatively distinctive to a year; it does not, by itself, explain the events or prove why the terms appeared.
+HIV appears in **`r ment_n("hiv")` of `r n_items` items** and AIDS in `r ment_n("aids")`. Syphilis (`r ment_n("syphilis")`) and gonorrhoea (`r ment_n("gonorrhea")`) are mentioned far less, and chancroid `r if (ment_n("chancroid") == 0) "not at all" else if (ment_n("chancroid") == 1) "only once" else paste(ment_n("chancroid"), "times")`.
 
 ### News attention against real case burden
 
 ```{r}
-cov_df <- bind_rows(
-  tot |> transmute(disease, share = 100 * cases / sum(cases),
-                   measure = "Share of reported cases"),
-  mentions |> transmute(disease, share = 100 * n / sum(n),
-                        measure = "Share of news mentions")
-) |>
-  mutate(disease = factor(disease, levels = names(disease_labels),
-                          labels = disease_labels))
-
-ggplot(cov_df, aes(x = disease, y = share, fill = measure)) +
-  geom_col(position = "dodge", width = 0.7) +
-  scale_fill_manual(values = c("Share of reported cases" = pair_colours[1],
-                               "Share of news mentions"  = pair_colours[2]),
-                    name = NULL) +
-  labs(title = "Do the News Cover the Diseases That Cause the Most Cases?",
-       subtitle = "Share of total cases (2017 to 2024) against share of news mentions",
-       x = NULL, y = "Share (%)") +
-  theme_std()
+plot_news_vs_cases()
 ```
 
-- The comparison shows a difference between reported case burden and news attention. Syphilis and gonorrhoea together account for about r cases_gs% of reported cases, yet receive a smaller share of the collected news mentions, while HIV and AIDS dominate the news sample. This comparison is limited by the size and selection of the collected news dataset; it measures media mentions, not public awareness or the full level of disease activity.
+Syphilis and gonorrhoea make up **`r share_gs`% of all reported cases** but receive a much smaller share of news mentions. HIV gets more attention than its share of cases.
+
+Row {data-height=620}
+-------------------------------------
+
+### Most frequent words
+
+```{r}
+plot_top_words()
+```
+
+"`r top_words$word[1]`" and "`r top_words$word[2]`" lead the list. Many of the other top words are Malay health terms such as *jangkitan* (infection), *rawatan* (treatment) and *peratus* (percent), which shows the coverage is mostly about HIV/AIDS treatment and statistics.
+
+### Word cloud
+
+```{r, fig.width = 7, fig.height = 5.2}
+draw_wordcloud()
+```
+
+Larger words appear more often. HIV and AIDS dominate the cloud, while syphilis and gonorrhoea are small or missing.
+
+Row {data-height=560}
+-------------------------------------
+
+### Mentions by year
+
+```{r, fig.height = 4}
+plot_mentions_year()
+```
+
+HIV appears in at least 90% of items every year, and AIDS in 20% to 67%. Syphilis and gonorrhoea only appear from 2023. Some years have very few collected items (for example `r items_year$n[items_year$year == 2017]` in 2017 and `r items_year$n[items_year$year == 2020]` in 2020), so year-to-year changes in this chart should be read with care.
+
+
+Part 4 Conclusion
+=====================================
+
+Row {data-height=330}
+-------------------------------------
+
+### Overall STD trends
+
+Reported STD cases totalled **`r fmt(total_cases)`** between 2017 and 2024, an average of `r fmt(avg_year)` a year. Cases dipped to `r fmt(low_year$cases)` in `r low_year$year`, during the COVID-19 period, and then rose to `r fmt(cases_2024)` in 2024, the highest year in the data.
+
+Syphilis is the main driver of this rise. Its cases more than doubled from `r fmt(nat_cases("syphilis", 2017))` to `r fmt(nat_cases("syphilis", 2024))`, and its rate grew from `r fmt1(nat_inc("syphilis", 2017))` to `r fmt1(nat_inc("syphilis", 2024))` per 100,000. Gonorrhoea fell sharply to 2021 and then rebounded above its 2017 level. HIV declined slowly, AIDS stayed fairly flat, and chancroid was very rare with only `r dis_total("chancroid")` cases in eight years. COVID-19 hid cases: most diseases dropped in 2020 to 2021 and bounced back, most likely because fewer people were tested. East Malaysia now has a rate `r gap_2024`% above the Peninsula, and Penang's syphilis rate grew the most (`r sprintf("%.1f", top_growth$growth_x)` times since 2017).
+
+### Similar state disease profiles
+
+Using K-means clustering, the computer grouped the 15 states by how similar their disease rates and trends are. Two groups fitted best (k = `r best_k_sil$k`). **Cluster 1** (`r paste(cluster1_states, collapse = ", ")`) has higher rates for every disease and the fastest growth in syphilis. **Cluster 2** contains the other 12 states with lower rates.
+
+The groups are only moderately clear (silhouette score about `r round(best_k_sil$avg_silhouette, 2)` out of 1), and another test (the elbow method) suggested 4 groups instead. The clusters are useful for spotting a high-burden group, but they should not be read as fixed risk categories.
+
+Row {data-height=330}
+-------------------------------------
+
+### Best forecasting methods
+
+No single method won everywhere, but the simplest one, **naive** (next year equals this year), was the most reliable: it won `r perf_wins$wins[perf_wins$model_label == "Naive"]` of `r n_tests` holdout tests, and it beat ETS and Spark regression on RMSE for all four diseases at state level. Methods trained on all states together did best for gonorrhoea's COVID-19 rebound. With just six training years and sharp swings around COVID-19, the more complex models did not reliably improve accuracy.
+
+At the national level, where the data is smoother, the **drift model** (which carries on the recent trend) worked best for HIV and syphilis, and naive worked best for AIDS and gonorrhoea. Using these winners, syphilis is projected to reach about `r fmt1(pn("syphilis", 2027))` per 100,000 by 2027, while the other diseases stay near their 2024 levels.
+
+### News observations
+
+In the `r n_items` news items collected, HIV is mentioned in `r ment_pct("hiv")`% of items and AIDS in `r ment_pct("aids")`%. Syphilis and gonorrhoea together cause `r share_gs`% of reported cases but get little coverage, and chancroid is almost never mentioned.
+
+The most frequent words and the word cloud show that coverage focuses on HIV/AIDS, infection, treatment and statistics. This suggests a gap between where the media's attention goes and where the case burden is growing.
+
+Row {data-height=420}
+-------------------------------------
+
+### Limitations and recommendations
+
+**Limitations.** The data only has reported cases, with no testing numbers, so changes may reflect testing and reporting as well as real infection, and an infected vs non-infected split was not possible. Eight yearly points is a short series for forecasting, and the 2020 to 2021 COVID-19 period makes model training harder. Small states such as Perlis and W.P. Labuan have unstable rates. Chancroid has too few cases for trend or forecast analysis. The news sample is small (`r n_items` items) and was collected by hand, so it does not represent all Malaysian media. Published MOH rates for 2020 to 2021 were up to `r max_gap_pct`% off, so we recalculated all rates ourselves.
+
+**Recommendations.** Health authorities should give more attention to syphilis, which is rising steadily, and to the high-rate states in Cluster 1 (`r paste(cluster1_states, collapse = ", ")`). Because HIV and syphilis rates are linked across states, testing for both together could find more cases. Public awareness campaigns should cover syphilis and gonorrhoea, not only HIV/AIDS. For future work, the team recommends adding testing data, using monthly data for longer series, re-running forecasts each year as new data arrives, and collecting a larger news sample using automated scraping.
