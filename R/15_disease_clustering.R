@@ -1,4 +1,5 @@
 # 15_disease_clustering.R
+# AI-assisted (Claude), 16 Dec 2026
 # Disease-specific K-means clustering: one independent analysis per STD.
 # Run from the project root AFTER R/01_build_db.R and R/02_preprocess.R.
 # Outputs:

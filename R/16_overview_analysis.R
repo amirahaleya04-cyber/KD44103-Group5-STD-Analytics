@@ -1,4 +1,5 @@
 # 16_overview_analysis.R
+# AI-assisted (Claude), 16 Dec 2026
 # National and state-level overview statistics for all five STDs, 2017-2024.
 # Run from the project root AFTER R/01_build_db.R and R/02_preprocess.R.
 # Outputs are saved to data/processed/ and dashboard/plots/.
