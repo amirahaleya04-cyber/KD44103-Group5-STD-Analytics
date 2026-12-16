@@ -1,0 +1,76 @@
+"state","disease","total_reported_cases_2017_2024","average_annual_incidence","sd_annual_incidence"
+"Johor","aids",1515,4.76875,1.28871406005034
+"Johor","chancroid",2,0.00625,0.0118773493916542
+"Johor","gonorrhea",2511,7.98875,2.28310839177018
+"Johor","hiv",2041,6.54375,2.02562115693645
+"Johor","syphilis",3146,9.91375,1.73833202072726
+"Kedah","aids",432,2.485,0.740405294416511
+"Kedah","chancroid",0,0,0
+"Kedah","gonorrhea",820,4.725,1.54203020166829
+"Kedah","hiv",1152,6.65375,1.62575641735514
+"Kedah","syphilis",1141,6.565,2.4140244998165
+"Kelantan","aids",462,3.13375,2.09927836240389
+"Kelantan","chancroid",0,0,0
+"Kelantan","gonorrhea",556,3.7475,1.45980184565284
+"Kelantan","hiv",830,5.62375,0.92988382530907
+"Kelantan","syphilis",837,5.6575,1.18025118391928
+"Melaka","aids",618,7.96,2.31268551379436
+"Melaka","chancroid",3,0.03625,0.0713016729917929
+"Melaka","gonorrhea",872,11.08625,3.97346893244969
+"Melaka","hiv",656,8.4625,2.60962367292407
+"Melaka","syphilis",1371,17.2125,6.33667274116089
+"Negeri Sembilan","aids",201,2.1375,0.358478929446548
+"Negeri Sembilan","chancroid",0,0,0
+"Negeri Sembilan","gonorrhea",613,6.53,2.98618724893706
+"Negeri Sembilan","hiv",872,9.29,1.60379906115805
+"Negeri Sembilan","syphilis",844,8.87625,2.19346391093435
+"Pahang","aids",403,3.06875,1.4821551634601
+"Pahang","chancroid",1,0.0075,0.0212132034355964
+"Pahang","gonorrhea",1054,8.025,2.13490715756648
+"Pahang","hiv",1052,8.03875,0.790486965646584
+"Pahang","syphilis",858,6.54125,2.20063262008256
+"Perak","aids",582,2.88875,0.751445036484468
+"Perak","chancroid",0,0,0
+"Perak","gonorrhea",674,3.32875,2.31804990393711
+"Perak","hiv",1156,5.745,0.822035800402182
+"Perak","syphilis",1882,9.32375,2.95080588266034
+"Perlis","aids",81,3.64875,1.50325777183137
+"Perlis","chancroid",0,0,0
+"Perlis","gonorrhea",130,5.95,3.30194747730141
+"Perlis","hiv",131,5.94875,0.995481757025928
+"Perlis","syphilis",114,5.1475,2.06826877225512
+"Pulau Pinang","aids",193,1.36625,0.622711524589952
+"Pulau Pinang","chancroid",1,0.0075,0.0212132034355964
+"Pulau Pinang","gonorrhea",597,4.22375,2.71781391931089
+"Pulau Pinang","hiv",1990,14.1475,1.99979820410532
+"Pulau Pinang","syphilis",2425,17.225,6.83869035081175
+"Sabah","aids",602,2.055,0.546260011349906
+"Sabah","chancroid",0,0,0
+"Sabah","gonorrhea",2762,9.37625,2.65427384473742
+"Sabah","hiv",2010,6.9,1.82427284926664
+"Sabah","syphilis",2557,8.75625,2.53596382071985
+"Sarawak","aids",1471,7.14875,3.17511501478968
+"Sarawak","chancroid",2,0.00875,0.0247487373415292
+"Sarawak","gonorrhea",5277,25.10375,8.36096019349111
+"Sarawak","hiv",1968,9.47125,0.697289394727899
+"Sarawak","syphilis",4606,22.32625,5.72694617575545
+"Selangor","aids",1029,1.87375,0.165696581566601
+"Selangor","chancroid",7,0.0125,0.0218762754730194
+"Selangor","gonorrhea",3984,7.26875,2.04730092351578
+"Selangor","hiv",7924,14.4325,1.30850787431443
+"Selangor","syphilis",7480,13.4575,3.89229917364311
+"Terengganu","aids",267,2.76875,1.05740163338521
+"Terengganu","chancroid",0,0,0
+"Terengganu","gonorrhea",366,3.78375,1.68715260974561
+"Terengganu","hiv",614,6.38875,0.904061273207898
+"Terengganu","syphilis",417,4.3325,1.67009623332652
+"W.P. Kuala Lumpur","aids",1094,6.8,1.85172506444281
+"W.P. Kuala Lumpur","chancroid",0,0,0
+"W.P. Kuala Lumpur","gonorrhea",2018,12.5325,4.40074263213446
+"W.P. Kuala Lumpur","hiv",3185,19.81125,3.51513640255559
+"W.P. Kuala Lumpur","syphilis",3735,22.84,4.85206877821939
+"W.P. Labuan","aids",14,1.7625,2.30897472608825
+"W.P. Labuan","chancroid",0,0,0
+"W.P. Labuan","gonorrhea",165,20.9325,18.7163776638842
+"W.P. Labuan","hiv",111,14.14,2.48172750892829
+"W.P. Labuan","syphilis",103,13.0525,8.28465664432062
