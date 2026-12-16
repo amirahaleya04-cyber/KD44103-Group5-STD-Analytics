@@ -1,4 +1,4 @@
-# 16_dashboard_charts.R - Every chart in the final dashboard, in the new palette
+# 18_dashboard_charts.R - Every chart in the final dashboard, in the new palette
 # AI-assisted (Claude), 16 Dec 2026
 #
 # Each plot_*() function returns a ggplot (draw_wordcloud() draws a base R plot).
@@ -6,13 +6,13 @@
 #
 # Run on its own from the project root to save every chart as .png and .rds
 # in dashboard/plots/ (file names start with "dash_"):
-#   source("R/16_dashboard_charts.R")
+#   source("R/18_dashboard_charts.R")
 
 # Find the project root: works from the project folder, R/ or dashboard/
 if (!exists("root")) {
   root <- if (file.exists("data/std.db")) "." else if (file.exists("../data/std.db")) ".." else "."
 }
-if (!exists("dis_tot")) source(file.path(root, "R/15_dashboard_data.R"))
+if (!exists("dis_tot")) source(file.path(root, "R/17_dashboard_charts.R"))
 library(wordcloud)
 
 

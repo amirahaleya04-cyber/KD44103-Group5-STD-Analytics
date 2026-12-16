@@ -17,8 +17,8 @@ output:
 #
 # The data and charts come from three scripts in R/:
 #   R/theme_dashboard.R     colour palette and chart theme
-#   R/15_dashboard_data.R   loads data/std.db and data/processed/*.csv
-#   R/16_dashboard_charts.R one function per chart
+#   R/17_dashboard_data.R   loads data/std.db and data/processed/*.csv
+#   R/18_dashboard_charts.R one function per chart
 #
 # To make it: open this file in RStudio and click "Knit".
 # Run the R/ scripts 01 to 14 first so that the database and CSV files exist.
@@ -31,9 +31,9 @@ knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE,
 library(flexdashboard)
 
 root <- ".."              # project root, seen from dashboard/
-in_dashboard <- TRUE      # stops 16_dashboard_charts.R saving PNG files
-source(file.path(root, "R/15_dashboard_data.R"))
-source(file.path(root, "R/16_dashboard_charts.R"))
+in_dashboard <- TRUE      # stops 18_dashboard_charts.R saving PNG files
+source(file.path(root, "R/17_dashboard_data.R"))
+source(file.path(root, "R/18_dashboard_charts.R"))
 ```
 
 ```{css, echo=FALSE}

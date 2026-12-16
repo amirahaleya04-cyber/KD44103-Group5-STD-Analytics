@@ -1,10 +1,10 @@
-# 15_dashboard_data.R - Loads and prepares every table the final dashboard needs
+# 17_dashboard_data.R - Loads and prepares every table the final dashboard needs
 # AI-assisted (Claude), 16 Dec 2026
 #
 # Needs data/std.db (R/01_build_db.R, R/02_preprocess.R, R/11_news_sql.R)
 # and the CSV files in data/processed/ from scripts 03 to 14.
 #
-# Usage (from the project root):  source("R/15_dashboard_data.R")
+# Usage (from the project root):  source("R/17_dashboard_data.R")
 # From inside dashboard/, set root <- ".." first.
 #
 # Creates: std, nat, news, by_year, by_state, dis_tot, k_sel, clusters,
@@ -309,4 +309,4 @@ word_counts <- news |>
 
 top_words <- word_counts |> slice_head(n = 15)
 
-cat("Dashboard data ready:", nrow(std), "state rows,", n_items, "news items\n")
+# cat("Dashboard data ready:", nrow(std), "state rows,", n_items, "news items\n")
