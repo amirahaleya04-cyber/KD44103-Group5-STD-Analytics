@@ -1,336 +1,293 @@
-# KD44103 – Group 5: STD Analytics in Malaysia
-
-An end-to-end Big Data Analytics pipeline for analysing sexually transmitted diseases (STDs) in Malaysia.
-
-**Course:** KD44103 – Big Data Analytics
-**Group:** 5
-**Project Topic:** Topic A – Public Health Analytics
-
-## 1. Project Overview
-
-This project develops an end-to-end data analytics pipeline to examine sexually transmitted diseases (STDs) in Malaysia from 2017 to 2024.
-
-The analysis covers five diseases: HIV, AIDS, syphilis, gonorrhoea and chancroid. Data is collected from the Ministry of Health (MOH) through data.gov.my and supplemented with population estimates from the Department of Statistics Malaysia (DOSM).
-
-The pipeline integrates structured, semi-structured and unstructured data, stores the datasets in an SQLite database, and prepares them for analysis. It then performs data cleaning, incidence calculation, exploratory data analysis (EDA), forecasting, performance benchmarking, state-level clustering and text mining.
-
-R is used for data processing and visualisation, SQLite for data storage, and Apache Spark through `sparklyr` for distributed processing and machine learning. A shared plotting theme ensures consistent visualisations, while a final dashboard combines the group's analytical outputs.
-
-### Project Workflow
-
-```text
-MOH STD Data (CSV) ──────┐
-MOH Open API (JSON) ─────┼──> SQLite Database
-DOSM Population (CSV) ───┘          │
-                                   ▼
-                             Data Cleaning
-                                   │
-                              std_clean
-                                   │
-             ┌─────────────────────┼──────────────────────┐
-             ▼                     ▼                      ▼
-       Disease EDA             Forecasting          K-Means Clustering
-       (R / ggplot2)        (Naive / ETS / Spark LR)   (State Profiles)
-             │                     │                      │
-             └─────────────────────┼──────────────────────┘
-                                   ▼
-                           R vs Spark Benchmark
-                                   │
-                                   ▼
-                         Shared Plotting Theme
-                                   │
-                                   ▼
-                         Final Interactive Dashboard
-```
-
-## 2. Datasets and Data Sources
-
-| Dataset                                     | Source                                                                      | Data Type            | File / Location                                    |
-| ------------------------------------------- | --------------------------------------------------------------------------- | -------------------- | -------------------------------------------------- |
-| STD cases and incidence by state            | [MOH – data.gov.my](https://data.gov.my/data-catalogue/std_state)           | Structured CSV       | `data/raw/std_state.csv`                           |
-| STD data through the Open API               | [data.gov.my API](https://api.data.gov.my/)                                 | Semi-structured JSON | `data/raw/api/`                                    |
-| Population by state, sex, age and ethnicity | [DOSM – OpenDOSM](https://open.dosm.gov.my/data-catalogue/population_state) | Structured CSV       | `data/raw/population_state.csv`                    |
-| Malaysian STD-related news                  | News sources collected for the project                                      | Unstructured text    | Stored in the project's news data and SQL workflow |
-
-### Dataset Information
-
-- The raw STD dataset contains 640 rows covering five diseases across Malaysian states from 2017 to 2024.
-- The population dataset contains 270,063 rows.
-- The API provides STD data in JSON format for ingestion and validation against the CSV source.
-- News text is used for text mining and analysis of disease-related media coverage.
-- The government datasets are licensed under Creative Commons Attribution 4.0 (CC BY 4.0).
-
-### Data Preparation Notes
-
-1. The raw STD dataset uses the spelling `syphillis`. The cleaning script renames this column to `syphilis`.
-2. MOH reports W\.P. Putrajaya under W\.P. Kuala Lumpur. The population data is adjusted to use the same state grouping before merging.
-3. DOSM population values are provided in thousands. They are converted into actual population figures before incidence is calculated.
-4. Incidence is recomputed using:
-
-[
-\text{Incidence Rate} =
-\frac{\text{Number of Cases}}{\text{Population}}
-\times 100,000
-]
-
-## 3. System Requirements
-
-### Software Requirements
-
-- R version 4.2 or later
-- RStudio
-- SQLite
-- Java 8, 11 or 17 (required for Spark)
-- Apache Spark (required for Spark-related scripts)
-
-### Required R Packages
-
-```r
-install.packages(c(
-  "DBI", "RSQLite", "dplyr", "tidyr", "readr",
-  "ggplot2", "scales", "jsonlite", "httr2",
-  "forecast", "tidyverse", "skimr", "broom",
-  "cluster", "ggrepel", "sparklyr",
-  "flexdashboard", "rmarkdown"
-))
-```
-
-### Spark Setup
-
-Install a local Spark version once using:
-
-```r
-sparklyr::spark_install()
-```
-
-Spark is required for the Spark forecasting and benchmarking components. Other data processing and exploratory analysis can be performed without Spark, where supported by the individual scripts.
-
-## 4. How to Run the Project
-
-### Step 1: Clone the Repository
-
-Clone the GitHub repository and open `kd44103.Rproj` using RStudio.
-
-Ensure that the working directory is set to the project root directory.
-
-### Step 2: Execute the Scripts
-
-Run the scripts in the following order to maintain the correct data dependencies and ensure that all visualisations are ready before generating the dashboard.
-
-| Step | Script                    | Responsible Member   | Description                                                                                                               | Main Output                                             |
-| ---- | ------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| 1    | `R/01_build_db.R`         | Amirah               | Imports the MOH and DOSM CSV datasets into SQLite and prepares the population table.                                      | `data/std.db`                                           |
-| 2    | `01b_ingest_api.R`        | Thenershini          | Retrieves STD data from the JSON API and validates it against the CSV dataset.                                            | `raw_std_api`, `api_metadata`, `api_csv_validation.csv` |
-| 3    | `R/02_preprocess.R`        | Amirah / Thenershini | Cleans STD data, joins population estimates, recomputes incidence and prepares state-level and national-level tables.     | `std_clean`, `std_national`                             |
-| 4    | `R/03_run_forecast.R`     | Amirah               | Defines `run_forecast()` to compare naive, ETS and Spark MLlib linear regression models using a 2023–2024 holdout period. | Forecast results                                        |
-| 5    | `R/04_benchmark.R`        | Amirah               | Defines `run_benchmark()` to compare R and Spark processing performance at different data sizes.                          | `benchmark_results.csv`                                 |
-| 6    | `R/05_aids_plots.R`       | Thenershini          | Performs AIDS exploratory analysis and generates visualisations.                                                          | `dashboard/plots/thenershini_aids_*`                    |
-| 7    | `R/06_gono_chancroid.R`   | Izzati               | Analyses gonorrhoea and chancroid trends, performs regression analysis and generates visualisations.                      | `dashboard/plots/izzati_*`                              |
-| 8    | `R/07_population_check.R` | Delia                | Validates recomputed disease incidence against published MOH incidence values.                                            | `delia_incidence_*`                                     |
-| 9    | `R/08_syphilis.R`         | Delia                | Performs syphilis analysis, generates EDA plots, fits a quasi-Poisson trend model and produces forecast results.          | `dashboard/plots/delia_syphilis_*`                      |
-| 10   | `R/09_run_kmeans.R`       | Delia                | Defines and runs `run_kmeans()` to determine suitable clusters and group states based on combined disease profiles.       | `dashboard/plots/delia_cluster_*`                       |
-| 11   | `R/theme_std.R`           | Izzati               | Defines the shared ggplot theme and consistent colour palettes for diseases and forecasting models.                       | Shared visualisation theme                              |
-| 12   | `dashboard/dashboard.Rmd` | Izzati               | Combines the generated plots and analytical takeaways from all members into one dashboard.                                | Final HTML dashboard                                    |
-
-### Step 3: Run the Pipeline from RStudio
-
-Execute the following commands in the RStudio Console.
-
-**A. Database creation and data ingestion**
-
-```r
-source("R/01_build_db.R")
-
-source("01b_ingest_api.R")  # Requires internet access
-
-source("R/02_preprocess.R")
-```
-
-If the cleaning script only defines the `clean_std()` function, execute it using:
-
-```r
-con <- DBI::dbConnect(
-  RSQLite::SQLite(),
-  "data/std.db"
-)
-
-clean_std(con)
-
-DBI::dbDisconnect(con)
-```
-
-**B. Forecasting and benchmarking**
-
-```r
-source("R/03_run_forecast.R")
-source("R/04_benchmark.R")
-
-sc <- sparklyr::spark_connect(master = "local")
-
-run_benchmark(sc)
-```
-
-**C. Disease analysis and clustering**
-
-```r
-source("R/05_aids_plots.R")
-source("R/06_gono_chancroid.R")
-source("R/07_population_check.R")
-source("R/08_syphilis.R")
-source("R/09_run_kmeans.R")
-```
-
-**D. Load the shared plotting theme**
-
-After the theme script has been created, load it into the R environment:
-
-```r
-source("R/theme_std.R")
-```
-
-The shared theme provides consistent formatting and colour palettes across the group's visualisations. It includes disease colours and forecasting model colours, helping to maintain a consistent appearance throughout the report and dashboard.
-
-**E. Generate the final dashboard**
-
-After all members have generated and saved their plots, open the dashboard R Markdown file in RStudio:
-
-```text
-dashboard/dashboard.Rmd
-```
-
-Click **Knit** and select the HTML output option, or run:
-
-```r
-rmarkdown::render(
-  "dashboard/dashboard.Rmd",
-  output_format = "html_document"
-)
-```
-
-The dashboard uses the saved plot outputs from the group members and presents the findings in one consolidated report.
-
-**F. Disconnect Spark**
-
-After completing the Spark-related tasks:
-
-```r
-sparklyr::spark_disconnect(sc)
-```
-
-Individual scripts can also be executed from a terminal using `Rscript`. For example:
-
-```bash
-Rscript R/09_run_kmeans.R
-```
-
-## 5. Repository Structure
-
-```text
+KD44103 – Group 5: STD Analytics in Malaysia
+An end-to-end Big Data Analytics project analysing sexually transmitted diseases (STDs) in Malaysia from 2017 to 2024 using R, SQLite and Apache Spark.
+
+Course: KD44103 – Big Data Analytics
+Group: 5
+Project Topic: Topic A – Public Health Analytics: Public Health Analytics
+1. Project Overview
+This project analyses five sexually transmitted diseases in Malaysia:
+- HIV
+- AIDS
+- Syphilis
+- Gonorrhoea
+- Chancroid
+The project combines government health data, population data and Malaysian news headlines. The data is stored and processed through an SQLite database before being used for statistical analysis, forecasting, clustering and text mining.
+
+The project includes:
+- Data ingestion from CSV files and the data.gov.my Open API.
+- Data auditing, cleaning and validation.
+- Population integration and recalculation of incidence rates.
+- National and state-level exploratory data analysis (EDA).
+- Cross-disease analysis and trend comparisons.
+- Forecasting, model evaluation and projections for 2025–2027.
+- K-means clustering across all diseases and separately by disease.
+- News text mining using word frequency and TF-IDF.
+- Runtime benchmarking between R and Apache Spark.
+- An interactive HTML dashboard built with Flexdashboard.
+Technologies: R, RStudio, SQLite, Apache Spark, sparklyr, tidyverse, tidytext, ggplot2 and Flexdashboard.
+2. Data Sources
+Dataset	Source	Format / Location
+STD cases and incidence by state	Ministry of Health – data.gov.my	CSV: data/raw/std_state.csv
+STD data through the Open API	data.gov.my API	JSON: data/raw/api/
+Population by state, sex, age and ethnicity	Department of Statistics Malaysia – OpenDOSM	CSV: data/raw/population_state.csv
+Malaysian STD-related news headlines	News sources collected for this project	CSV: data/raw/news_headlines.csv
+The analysis focuses on the period 2017–2024. News headlines are used for text mining and analysis of disease-related media coverage.
+Data preparation
+The preprocessing scripts perform checks and transformations including:
+- Recoding the raw disease label syphillis to syphilis.
+- Removing Malaysia national-total rows from the state-level dataset to avoid double counting; national totals are calculated separately.
+- Aligning the Putrajaya population records with the MOH state naming convention.
+- Converting DOSM population values from thousands to persons.
+- Joining STD records with population data.
+- Recalculating incidence per 100,000 population.
+The incidence formula is:
+\[
+\text{Incidence rate} = \frac{\text{Number of cases}}{\text{Population}} \times 100,000
+\]
+Zero-case records are retained as valid observations.
+3. Project Workflow
+Government STD CSV ─────────┐
+data.gov.my Open API (JSON) ├──> Data ingestion
+DOSM population CSV ────────┤
+News headlines CSV ────────┘
+                              |
+                              v
+                    SQLite database
+                       data/std.db
+                              |
+                              v
+                 Data cleaning and validation
+                   R/02_preprocess.R
+                              |
+                              v
+             Cleaned state and national STD tables
+                  + cleaned news headlines
+                              |
+             ┌────────────────┼─────────────────┐
+             v                v                 v
+        EDA and insights   Forecasting      News text mining
+             |             and model             |
+             |             evaluation            |
+             v                v                 v
+       State analysis    Projections        Word frequency
+       and clustering    to 2025–2027        and TF-IDF
+             └────────────────┼─────────────────┘
+                              |
+                              v
+                     Final HTML dashboard
+                  dashboard/dashboard.Rmd
+4. Repository Structure
 KD44103-Group5-STD-Analytics/
+│
+├── 01b_ingest_api.R
+├── kd44103.Rproj
+├── README.md
 │
 ├── R/
 │   ├── 01_build_db.R
 │   ├── 02_preprocess.R
 │   ├── 03_run_forecast.R
+│   ├── 03b_amirah_plots.R
 │   ├── 04_benchmark.R
 │   ├── 05_aids_plots.R
 │   ├── 06_gono_chancroid.R
 │   ├── 07_population_check.R
 │   ├── 08_syphilis.R
 │   ├── 09_run_kmeans.R
-│   └── theme_std.R
-│
-├── 01b_ingest_api.R
+│   ├── 10_text_mining.R
+│   ├── 11_news_sql.R
+│   ├── 12_insights.R
+│   ├── 13_projections.R
+│   ├── 14_model_performance.R
+│   ├── 15_disease_clustering.R
+│   ├── 16_overview_analysis.R
+│   ├── 17_dashboard_data.R
+│   ├── 18_dashboard_charts.R
+│   ├── theme_std.R
+│   └── theme_dashboard.R
 │
 ├── data/
 │   ├── raw/
 │   │   ├── std_state.csv
 │   │   ├── population_state.csv
+│   │   ├── news_headlines.csv
 │   │   └── api/
+│   │       └── [downloaded API JSON files]
 │   │
-│   ├── processed/
-│   │
-│   └── std.db
+│   └── processed/
+│       └── [generated analysis and model result CSV files]
 │
 ├── dashboard/
 │   ├── dashboard.Rmd
+│   ├── dashboard.html
 │   └── plots/
+│       └── [generated PNG and RDS plots]
 │
-├── notebooks/
-│
-├── report/
-│
-└── kd44103.Rproj
-```
+└── data/std.db
+    [created locally when the database script is run]
+data/std.db, processed result files and generated plots are produced by running the project scripts. The exact files available in these folders may change as the analysis is updated.
+5. Software Requirements
+Required software
+- R version 4.2 or later.
+- RStudio.
+- SQLite (used through the R packages DBI and RSQLite).
+- Internet access when retrieving the latest data from the data.gov.my API.
+- Java and Apache Spark for the Spark-based forecasting and benchmarking tasks.
+R packages
+Install the main packages in the RStudio Console:
+install.packages(c(
+  "DBI",
+  "RSQLite",
+  "tidyverse",
+  "lubridate",
+  "scales",
+  "jsonlite",
+  "httr2",
+  "skimr",
+  "broom",
+  "forecast",
+  "glmnet",
+  "xgboost",
+  "cluster",
+  "ggrepel",
+  "tidytext",
+  "wordcloud",
+  "sparklyr",
+  "flexdashboard",
+  "rmarkdown",
+  "knitr"
+))
+Some scripts use additional packages through tidyverse. Install any package reported as missing by R before running the relevant script.
+Apache Spark setup
+Install a local Spark version through sparklyr:
+sparklyr::spark_install()
+Spark is used for the Spark MLlib forecasting workflow and the R-versus-Spark benchmark. The scripts that use Spark require a working local Spark installation and Java environment.
+6. How to Run the Project
+Step 1: Clone and open the project
+Clone this repository, then open kd44103.Rproj in RStudio.
 
-### Output Management
+Run all commands from the project root directory. This is important because the scripts use relative file paths such as data/raw/ and dashboard/plots/.
+Step 2: Build the database and prepare the data
+Run the following scripts in the RStudio Console:
+# Create the SQLite database and import the raw CSV datasets
+source("R/01_build_db.R")
 
-Each group member saves their generated outputs using an individual name prefix:
+# Retrieve STD data from the data.gov.my Open API and compare it with the CSV
+# Requires an internet connection
+source("01b_ingest_api.R")
 
-- `amirah_`
-- `thenershini_`
-- `izzati_`
-- `delia_`
+# Clean and validate the STD data; create state and national tables
+source("R/02_preprocess.R")
 
-Visualisation outputs are saved in PNG format for the technical report and RDS format for reuse in the dashboard, where applicable.
+# Import and clean the news headlines into SQLite
+source("R/11_news_sql.R")
+The database is created at data/std.db. It contains the imported datasets and the tables created by the cleaning and news workflows.
 
-The shared `theme_std.R` script provides consistent formatting and colour schemes across the group's plots. The final `dashboard.Rmd` file brings the generated visualisations and analytical takeaways together into a single HTML dashboard.
+If you are not rerunning the API ingestion, you can skip 01b_ingest_api.R and use the supplied raw CSV dataset.
+Step 3: Run the analysis scripts
+Run the analysis scripts after the database and cleaned tables have been created.
+# Population and incidence validation
+source("R/07_population_check.R")
 
-## 6. Team Responsibilities
+# Forecasting function and benchmark function
+source("R/03_run_forecast.R")
+source("R/04_benchmark.R")
 
-| Member          | Responsibilities                                                                                                                                                               |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Amirah**      |Project leader, HIV analysis, database setup, data cleaning, forecasting and R vs Spark benchmarking.                                   |
-| **Thenershini** | AIDS analysis, JSON API ingestion and validation, and clean_std() function.                                    |
-| **Izzati**      | Gonorrhoea and chancroid analysis, news text mining, shared plotting theme and final dashboard development.                                   |
-| **Delia**       | Syphilis analysis, population integration, incidence validation, K-means clustering and GitHub management.                                    |
+# Disease-specific analysis
+source("R/05_aids_plots.R")
+source("R/06_gono_chancroid.R")
+source("R/08_syphilis.R")
+source("R/03b_amirah_plots.R")
 
-## 7. GitHub Collaboration Workflow
+# Cross-disease insights and projections
+source("R/12_insights.R")
+source("R/13_projections.R")
+source("R/14_model_performance.R")
 
-GitHub is used to support collaboration, version control and integration of the group's work.
+# State clustering
+source("R/09_run_kmeans.R")
+source("R/15_disease_clustering.R")
 
-1. The `main` branch contains the integrated project.
-2. Each member develops their assigned components in a separate feature branch.
-3. Members commit and push their changes to their respective branches.
-4. A pull request is created when the work is ready to be integrated.
-5. Another team member reviews the changes before they are merged into `main`.
-6. Before creating a pull request, members should pull the latest changes from `main` and check that their scripts still work with the updated project.
+# National and state-level overview
+source("R/16_overview_analysis.R")
 
+# News text mining
+source("R/10_text_mining.R")
+Spark note: R/03_run_forecast.R defines the forecasting function. The Spark-based forecasting and benchmark steps require a Spark connection. The relevant analysis scripts should be run according to their own comments and requirements. Some disease analysis scripts can use a local equivalent when no Spark connection is open.
+
+For scripts that require Spark, create a connection with:
+sc <- sparklyr::spark_connect(master = "local")
+
+# Run the Spark-dependent forecasting or benchmark commands here.
+
+sparklyr::spark_disconnect(sc)
+Step 4: Generate the final dashboard
+After the required analysis scripts have generated their result files, open:
+dashboard/dashboard.Rmd
+The dashboard loads its data and chart functions from:
+- R/17_dashboard_data.R
+- R/18_dashboard_charts.R
+In RStudio, click Knit to generate the HTML dashboard. The output is:
+dashboard/dashboard.html
+The dashboard brings together the project's overview, statistical and predictive analysis, news analysis and conclusions.
+7. Main Analysis Components
+Component	Script(s)	Purpose
+Database creation	R/01_build_db.R	Imports STD and population CSV data into SQLite.
+API ingestion	01b_ingest_api.R	Retrieves STD data in JSON format, stores the response and validates it against the CSV dataset.
+Data preprocessing	R/02_preprocess.R	Audits, cleans and validates STD data; joins population and creates cleaned state and national tables.
+Population validation	R/07_population_check.R	Checks population data and compares recalculated incidence with published MOH incidence.
+Forecasting	R/03_run_forecast.R, R/13_projections.R, R/14_model_performance.R	Runs forecasting models, evaluates model performance and produces projections.
+Disease analysis	R/03b_amirah_plots.R, R/05_aids_plots.R, R/06_gono_chancroid.R, R/08_syphilis.R	Examines disease-specific trends and patterns.
+Benchmarking	R/04_benchmark.R	Compares processing time between R and Spark.
+Clustering	R/09_run_kmeans.R, R/15_disease_clustering.R	Groups states using combined disease profiles and disease-specific profiles.
+Cross-disease insights	R/12_insights.R	Examines relationships and patterns across diseases.
+Overview analysis	R/16_overview_analysis.R	Produces national and state-level summary statistics.
+News database	R/11_news_sql.R	Cleans news headlines and stores them in SQLite.
+Text mining	R/10_text_mining.R	Analyses news text using word frequency and TF-IDF.
+Dashboard data and charts	R/17_dashboard_data.R, R/18_dashboard_charts.R	Prepares dashboard data and creates its visualisations.
+8. Visualisation and Dashboard
+The project uses two shared theme files:
+- R/theme_std.R provides consistent disease colours and formatting for analysis plots.
+- R/theme_dashboard.R provides the colour palette and chart styling used by the final dashboard.
+Generated plots are saved in dashboard/plots/ in PNG and RDS formats where applicable. CSV outputs from analysis scripts are saved in data/processed/.
+
+The final dashboard is built with Flexdashboard and presents the group's results in one HTML report.
+9. Team Responsibilities
+Member	Main responsibilities
+Amirah	Project leadership, database setup, data cleaning, HIV analysis, forecasting, projections, cross-disease insights and R-versus-Spark benchmarking.
+Thenershini	AIDS analysis, data.gov.my API ingestion and validation, and data preprocessing contributions.
+Izzati	Gonorrhoea and chancroid analysis, news data preparation and text mining, shared plotting themes, and dashboard development.
+Delia	Syphilis analysis, population integration and incidence validation, and K-means clustering.
+10. GitHub Collaboration
+GitHub is used for version control and collaboration.
+
+Recommended workflow:
+1. Pull the latest changes before starting work.
+2. Create or switch to a branch for the task.
+3. Make and test changes locally.
+4. Commit and push the changes.
+5. Create a pull request for review.
+6. Merge the changes into the integrated branch after review.
 Example branch names:
-
-```text
-feature/hiv-forecast
+feature/hiv-analysis
 feature/aids-analysis
 feature/gonorrhoea-chancroid
-feature/syphilis-clustering
-feature/dashboard-theme
-```
-
-This workflow helps prevent conflicting changes and keeps the project organised throughout development.
-
-## 8. AI Usage Declaration
-
-AI tools were used to assist with selected parts of the project, including code development, debugging and documentation.
-
-All AI-assisted sections are identified in the relevant scripts using comments that indicate the tool and date of assistance, in accordance with the assignment requirements.
-
-An AI usage declaration is also included in the technical report.
-
-## 9. Project Outcomes
-
-The project aims to provide an integrated analytical workflow for examining STD patterns in Malaysia from 2017 to 2024.
-
-The main outcomes include:
-
-- Integration of structured CSV, semi-structured JSON and unstructured news text.
-- Centralised data storage and processing using SQLite.
-- Recalculation and validation of STD incidence rates.
-- Disease-specific exploratory analysis and visualisations.
-- Comparison of naive, ETS and Spark MLlib forecasting approaches.
-- Performance benchmarking between R and Spark.
-- K-means clustering to identify similarities in state-level disease profiles.
-- A shared plotting theme with consistent disease and forecasting model colours.
-- A consolidated HTML dashboard presenting the group's analytical findings.
-
-**Project:** KD44103 Big Data Analytics – Group 5
-**Topic:** Public Health Analytics – Sexually Transmitted Diseases in Malaysia
+feature/syphilis-analysis
+feature/text-mining
+feature/dashboard
+11. AI Usage Declaration
+AI tools were used to assist with selected parts of the project, including code development, debugging and documentation. AI-assisted sections are identified in the relevant scripts using comments, in accordance with the assignment requirements. An AI usage declaration is also included in the project report.
+12. Project Outcomes
+The project provides an integrated workflow for analysing STD patterns in Malaysia from 2017 to 2024. Its outputs include:
+- Integrated structured CSV, semi-structured JSON and unstructured news text.
+- Centralised data storage using SQLite.
+- Cleaned STD data with population-based incidence calculations.
+- National and state-level descriptive analysis.
+- Disease trend analysis and cross-disease insights.
+- Forecast evaluation and projections for 2025–2027.
+- State clustering using K-means.
+- News text mining using word frequency and TF-IDF.
+- R-versus-Spark processing benchmark results.
+- A consolidated HTML dashboard.
+Project: KD44103 Big Data Analytics – Group 5
+Topic: Public Health Analytics – Sexually Transmitted Diseases in Malaysia
