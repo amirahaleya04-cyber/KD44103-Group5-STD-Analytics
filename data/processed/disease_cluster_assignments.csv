@@ -1,0 +1,76 @@
+"disease","state","cluster","silhouette"
+"hiv","Johor","1",0.517
+"hiv","Kedah","1",0.49
+"hiv","Kelantan","6",0.73
+"hiv","Melaka","1",0.582
+"hiv","Negeri Sembilan","1",0.307
+"hiv","Pahang","5",0.509
+"hiv","Perak","6",0.642
+"hiv","Perlis","6",0.7
+"hiv","Pulau Pinang","4",0.584
+"hiv","Sabah","3",0
+"hiv","Sarawak","5",0.619
+"hiv","Selangor","4",0.782
+"hiv","Terengganu","6",0.338
+"hiv","W.P. Kuala Lumpur","2",0
+"hiv","W.P. Labuan","4",0.744
+"aids","Johor","2",0.491
+"aids","Kedah","2",0.102
+"aids","Kelantan","1",0.612
+"aids","Melaka","4",0.413
+"aids","Negeri Sembilan","3",0.597
+"aids","Pahang","1",0.656
+"aids","Perak","2",0.416
+"aids","Perlis","2",0.567
+"aids","Pulau Pinang","3",0.578
+"aids","Sabah","3",0.469
+"aids","Sarawak","5",0
+"aids","Selangor","3",0.697
+"aids","Terengganu","1",0.585
+"aids","W.P. Kuala Lumpur","4",0.285
+"aids","W.P. Labuan","3",0.645
+"syphilis","Johor","2",0.573
+"syphilis","Kedah","2",0.665
+"syphilis","Kelantan","2",0.647
+"syphilis","Melaka","1",0.729
+"syphilis","Negeri Sembilan","2",0.602
+"syphilis","Pahang","2",0.711
+"syphilis","Perak","2",0.397
+"syphilis","Perlis","2",0.683
+"syphilis","Pulau Pinang","1",0.742
+"syphilis","Sabah","2",0.582
+"syphilis","Sarawak","1",0.744
+"syphilis","Selangor","1",0.21
+"syphilis","Terengganu","2",0.633
+"syphilis","W.P. Kuala Lumpur","1",0.694
+"syphilis","W.P. Labuan","2",0.416
+"gonorrhea","Johor","2",0.727
+"gonorrhea","Kedah","2",0.768
+"gonorrhea","Kelantan","2",0.753
+"gonorrhea","Melaka","2",0.612
+"gonorrhea","Negeri Sembilan","2",0.777
+"gonorrhea","Pahang","2",0.756
+"gonorrhea","Perak","2",0.724
+"gonorrhea","Perlis","2",0.79
+"gonorrhea","Pulau Pinang","2",0.741
+"gonorrhea","Sabah","2",0.696
+"gonorrhea","Sarawak","1",-0.179
+"gonorrhea","Selangor","2",0.769
+"gonorrhea","Terengganu","2",0.757
+"gonorrhea","W.P. Kuala Lumpur","2",0.444
+"gonorrhea","W.P. Labuan","1",0.296
+"chancroid","Johor","1",0.85
+"chancroid","Kedah","1",0.909
+"chancroid","Kelantan","1",0.909
+"chancroid","Melaka","2",0
+"chancroid","Negeri Sembilan","1",0.909
+"chancroid","Pahang","1",0.832
+"chancroid","Perak","1",0.909
+"chancroid","Perlis","1",0.909
+"chancroid","Pulau Pinang","1",0.832
+"chancroid","Sabah","1",0.909
+"chancroid","Sarawak","1",0.782
+"chancroid","Selangor","1",0.631
+"chancroid","Terengganu","1",0.909
+"chancroid","W.P. Kuala Lumpur","1",0.909
+"chancroid","W.P. Labuan","1",0.909

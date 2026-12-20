@@ -1,0 +1,3 @@
+"disease","cluster","n_states","mean_incidence","mean_trend_slope"
+"gonorrhea","1",2,23.018125,-3.10363095238095
+"gonorrhea","2",13,6.81278846153846,0.125961538461538
