@@ -12,7 +12,7 @@
 if (!exists("root")) {
   root <- if (file.exists("data/std.db")) "." else if (file.exists("../data/std.db")) ".." else "."
 }
-if (!exists("dis_tot")) source(file.path(root, "R/17_dashboard_charts.R"))
+if (!exists("dis_tot")) source(file.path(root, "R/17_dashboard_data.R"))
 library(wordcloud)
 
 
